@@ -10,20 +10,26 @@ module Arbre
       INVALID_UTF8_NAME_CHARACTERS = %r{[\x00-\x20\x7F"'/=>]|\xC2[\x80-\x9F]}n
 
       def to_s
-        flatten_hash.compact.map do |name, value|
-          "#{html_escape(attribute_name(name))}=\"#{html_escape(value)}\""
-        end.join ' '
+        html = nil
+        flatten_hash.each do |name, value|
+          next if value.nil?
+
+          pair = "#{html_escape(attribute_name(name))}=\"#{html_escape(value)}\""
+          html ? html << " " << pair : html = pair
+        end
+        html || String.new(encoding: Encoding::US_ASCII) # what [].join returns
       end
 
       protected
 
       def flatten_hash(hash = self, old_path = [], accumulator = {})
         hash.each do |key, value|
-          path = old_path + [key]
           if value.is_a? Hash
-            flatten_hash(value, path, accumulator)
+            flatten_hash(value, old_path + [key], accumulator)
+          elsif old_path.empty? && (key.instance_of?(Symbol) || key.instance_of?(String))
+            accumulator[key.to_s] = value # what [key].join('-') returns
           else
-            accumulator[path.join('-')] = value
+            accumulator[(old_path + [key]).join('-')] = value
           end
         end
         accumulator

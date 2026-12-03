@@ -116,7 +116,9 @@ module Arbre
       def indent(open_tag, child_content, close_tag)
         spaces = ' ' * indent_level * INDENT_SIZE
 
-        html = +""
+        # Sized up front so appending the children does not grow it again.
+        html = String.new(encoding: Encoding::UTF_8, capacity: spaces.bytesize * 2 + open_tag.bytesize +
+                                                               child_content.bytesize + close_tag.bytesize + 2)
 
         if no_child? || child_is_text?
           if self_closing_tag?

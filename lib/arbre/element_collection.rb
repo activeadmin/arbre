@@ -16,9 +16,11 @@ module Arbre
     end
 
     def to_s
-      self.collect do |element|
-        element.to_s
-      end.join('').html_safe
+      strings = collect(&:to_s)
+      html = strings.first if strings.size == 1
+      # Joining a single String only copies it.
+      html = strings.join('') unless html.instance_of?(String) || html.instance_of?(ActiveSupport::SafeBuffer)
+      html.html_safe
     end
   end
 
