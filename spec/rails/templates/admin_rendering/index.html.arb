@@ -1,0 +1,7 @@
+insert_tag DeliveryPanel, "Deliveries" do
+  if deliveries.empty?
+    "No deliveries & no changes"
+  else
+    render "admin_rendering/deliveries", context: self, deliveries: deliveries
+  end
+end

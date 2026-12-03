@@ -1,0 +1,12 @@
+context.instance_eval do
+  table do
+    tr do
+      th "Status"
+      td delivery_status("Ready")
+    end
+    tr do
+      th "Summary"
+      td safe_join([depot, tag.strong("#{count} baskets")], " / ")
+    end
+  end
+end
