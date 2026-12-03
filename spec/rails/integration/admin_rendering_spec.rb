@@ -43,6 +43,13 @@ RSpec.describe "Rendering admin pages with Arbre", type: :request do
       append_view_path File.expand_path("../templates", __dir__)
 
       helper do
+        # ActiveAdmin exposes its Arbre form builder to ERB this way.
+        def comment_form(&block)
+          Arbre::Context.new({}, self) do
+            form_for :comment, url: "/comments", &block
+          end.content
+        end
+
         # ActiveAdmin also builds status tags in a separate Arbre context.
         def delivery_status(label)
           Arbre::Context.new { span label, class: "status" }
@@ -64,6 +71,10 @@ RSpec.describe "Rendering admin pages with Arbre", type: :request do
       def edit
         render "admin_rendering/edit", locals: { name: 'Marché <Nord> & "East"' }
       end
+
+      def comments
+        render "admin_rendering/comments", locals: { note: "Leave at <North> & ring" }
+      end
     end
   end
 
@@ -74,6 +85,7 @@ RSpec.describe "Rendering admin pages with Arbre", type: :request do
         get "/deliveries", to: controller.action(:index)
         get "/deliveries/1", to: controller.action(:show)
         get "/deliveries/1/edit", to: controller.action(:edit)
+        get "/comments", to: controller.action(:comments)
       end
     end
   end
@@ -173,5 +185,17 @@ RSpec.describe "Rendering admin pages with Arbre", type: :request do
     expect(html).to have_button("Save", count: 1)
     expect(html).to have_css("turbo-frame > p", exact_text: "Changes affect the next delivery.")
     expect(html).to have_no_css("form turbo-frame, form p, .fields_for_proxy")
+  end
+
+  it "embeds an Arbre form returned by a helper in an ERB page" do
+    get "/comments"
+
+    expect(response).to be_successful
+    html = response.body
+    expect(html).to have_css("section > h2 + form[action='/comments'][method='post'] + p", exact_text: "End of comments")
+    expect(html).to have_css("form > label[for='comment_body']", exact_text: "Comment")
+    expect(html).to have_field("Comment", name: "comment[body]", with: "Leave at <North> & ring", count: 1)
+    expect(html).to have_css("form input[type='submit'][value='Add comment']", count: 1)
+    expect(html).to include("Leave at &lt;North&gt; &amp; ring")
   end
 end
