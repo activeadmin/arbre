@@ -3,7 +3,7 @@ require 'spec_helper'
 
 RSpec.describe Arbre::HTML::Tag do
 
-  let(:tag){ described_class.new }
+  let(:tag) { described_class.new }
 
   describe "building a new tag" do
     before { tag.build "Hello World", id: "my_id" }
@@ -19,9 +19,9 @@ RSpec.describe Arbre::HTML::Tag do
 
   describe "creating a tag 'for' an object" do
     # rubocop:disable RSpec/VerifiedDoubles
-    let(:model_name){ double(singular: "resource_class")}
-    let(:resource_class){ double(model_name: model_name) }
-    let(:resource){ double(class: resource_class, to_key: ['5'])}
+    let(:model_name) { double(singular: "resource_class")}
+    let(:resource_class) { double(model_name: model_name) }
+    let(:resource) { double(class: resource_class, to_key: ['5'])}
     # rubocop:enable RSpec/VerifiedDoubles
 
     before do
@@ -37,7 +37,7 @@ RSpec.describe Arbre::HTML::Tag do
     end
 
     describe "for an object that doesn't have a model_name" do
-      let(:resource_class){ double(name: 'ResourceClass') } # rubocop:disable RSpec/VerifiedDoubles
+      let(:resource_class) { double(name: 'ResourceClass') } # rubocop:disable RSpec/VerifiedDoubles
 
       before do
         tag.build for: resource

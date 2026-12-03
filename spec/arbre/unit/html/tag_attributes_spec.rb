@@ -3,7 +3,7 @@ require 'spec_helper'
 
 RSpec.describe Arbre::HTML::Tag, "Attributes" do
 
-  let(:tag){ described_class.new }
+  let(:tag) { described_class.new }
 
   describe "attributes" do
 

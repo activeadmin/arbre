@@ -3,8 +3,8 @@ require 'spec_helper'
 
 RSpec.describe Arbre do
 
-  let(:helpers){ nil }
-  let(:assigns){ {} }
+  let(:helpers) { nil }
+  let(:assigns) { {} }
 
   it "renders a single element" do
     expect(arbre {

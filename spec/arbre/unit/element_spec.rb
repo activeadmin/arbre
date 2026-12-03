@@ -3,7 +3,7 @@ require 'spec_helper'
 
 RSpec.describe Arbre::Element do
 
-  let(:element){ described_class.new }
+  let(:element) { described_class.new }
 
   context "when initialized" do
 
@@ -41,7 +41,7 @@ RSpec.describe Arbre::Element do
       end
     end
 
-    let(:element){ described_class.new(Arbre::Context.new(nil, helper.new)) }
+    let(:element) { described_class.new(Arbre::Context.new(nil, helper.new)) }
 
     it "calls methods on the helper object and return TextNode objects" do
       expect(element.helper_method).to eq("helper method")
@@ -56,8 +56,8 @@ RSpec.describe Arbre::Element do
   end
 
   describe "passing in assigns" do
-    let(:post)   { double       }
-    let(:assigns){ {post: post} }
+    let(:post) { double }
+    let(:assigns) { {post: post} }
 
     it "is accessible via a method call" do
       element = described_class.new(Arbre::Context.new(assigns))
@@ -76,7 +76,7 @@ RSpec.describe Arbre::Element do
 
   describe "adding a child" do
 
-    let(:child){ described_class.new }
+    let(:child) { described_class.new }
 
     before do
       element.add_child child
@@ -92,7 +92,7 @@ RSpec.describe Arbre::Element do
 
     context "when the child is nil" do
 
-      let(:child){ nil }
+      let(:child) { nil }
 
       it "does not add the child" do
         expect(element.children).to be_empty
@@ -102,7 +102,7 @@ RSpec.describe Arbre::Element do
 
     context "when the child is a string" do
 
-      let(:child){ "Hello World" }
+      let(:child) { "Hello World" }
 
       it "adds as a TextNode" do
         expect(element.children.first).to be_instance_of(Arbre::HTML::TextNode)
@@ -137,7 +137,7 @@ RSpec.describe Arbre::Element do
     end
 
     context "when an element" do
-      let(:content_element){ described_class.new }
+      let(:content_element) { described_class.new }
 
       before do
         element.content = content_element
@@ -153,8 +153,8 @@ RSpec.describe Arbre::Element do
     end
 
     context "when an array of tags" do
-      let(:first){ described_class.new }
-      let(:second){ described_class.new }
+      let(:first) { described_class.new }
+      let(:second) { described_class.new }
 
       before do
         element.content = [first, second]
@@ -180,7 +180,7 @@ RSpec.describe Arbre::Element do
       without_warnings { $, = separator }
     end
 
-    let(:collection){ element + "hello world" }
+    let(:collection) { element + "hello world" }
 
     it "renders the children collection" do
       expect(element.children).to receive(:to_s).and_return("content")
@@ -224,8 +224,8 @@ RSpec.describe Arbre::Element do
   end
 
   describe "ancestors" do
-    let(:grandparent){ Arbre::HTML::Span.new }
-    let(:parent){ Arbre::HTML::Div.new }
+    let(:grandparent) { Arbre::HTML::Span.new }
+    let(:parent) { Arbre::HTML::Div.new }
 
     before do
       grandparent.add_child parent
@@ -255,8 +255,8 @@ RSpec.describe Arbre::Element do
   end
 
   describe "moving a child to a new parent" do
-    let(:old_parent){ described_class.new }
-    let(:new_parent){ described_class.new }
+    let(:old_parent) { described_class.new }
+    let(:new_parent) { described_class.new }
 
     before do
       old_parent.add_child element
@@ -274,7 +274,7 @@ RSpec.describe Arbre::Element do
   end
 
   describe "removing a child" do
-    let(:child){ described_class.new }
+    let(:child) { described_class.new }
 
     before do
       element.add_child child
@@ -293,9 +293,9 @@ RSpec.describe Arbre::Element do
   describe "adding elements together" do
 
     context "when both elements are tags" do
-      let(:first){ described_class.new }
-      let(:second){ described_class.new }
-      let(:collection){ first + second }
+      let(:first) { described_class.new }
+      let(:second) { described_class.new }
+      let(:collection) { first + second }
 
       it "returns an instance of Collection" do
         expect(collection).to be_an_instance_of(Arbre::ElementCollection)
@@ -309,10 +309,10 @@ RSpec.describe Arbre::Element do
     end
 
     context "when the left is a collection and the right is a tag" do
-      let(:first){ described_class.new }
-      let(:second){ described_class.new }
-      let(:third){ described_class.new }
-      let(:collection){ Arbre::ElementCollection.new([first, second]) + third }
+      let(:first) { described_class.new }
+      let(:second) { described_class.new }
+      let(:third) { described_class.new }
+      let(:collection) { Arbre::ElementCollection.new([first, second]) + third }
 
       it "returns an instance of Collection" do
         expect(collection).to be_an_instance_of(Arbre::ElementCollection)
@@ -327,10 +327,10 @@ RSpec.describe Arbre::Element do
     end
 
     context "when the right is a collection and the left is a tag" do
-      let(:first){ described_class.new }
-      let(:second){ described_class.new }
-      let(:third){ described_class.new }
-      let(:collection){ first + Arbre::ElementCollection.new([second,third]) }
+      let(:first) { described_class.new }
+      let(:second) { described_class.new }
+      let(:third) { described_class.new }
+      let(:collection) { first + Arbre::ElementCollection.new([second, third]) }
 
       it "returns an instance of Collection" do
         expect(collection).to be_an_instance_of(Arbre::ElementCollection)
@@ -345,8 +345,8 @@ RSpec.describe Arbre::Element do
     end
 
     context "when the left is a tag and the right is a string" do
-      let(:element){ described_class.new }
-      let(:collection){ element + "Hello World"}
+      let(:element) { described_class.new }
+      let(:collection) { element + "Hello World"}
 
       it "returns an instance of Collection" do
         expect(collection).to be_an_instance_of(Arbre::ElementCollection)
@@ -360,7 +360,7 @@ RSpec.describe Arbre::Element do
     end
 
     context "when the left is a string and the right is a tag" do
-      let(:collection){ "hello World" + described_class.new}
+      let(:collection) { "hello World" + described_class.new}
 
       it "returns a string" do
         expect(collection.strip.chomp).to eq("hello World")

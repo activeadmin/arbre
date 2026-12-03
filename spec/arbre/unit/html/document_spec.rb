@@ -2,7 +2,7 @@
 require 'spec_helper'
 
 RSpec.describe Arbre::HTML::Document do
-  let(:document){ described_class.new }
+  let(:document) { described_class.new }
 
   describe "#document" do
     it "returns itself" do

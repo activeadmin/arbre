@@ -4,8 +4,8 @@ require 'active_model'
 
 RSpec.describe "Forms" do
 
-  let(:assigns){ {} }
-  let(:helpers){ mock_action_view }
+  let(:assigns) { {} }
+  let(:helpers) { mock_action_view }
   let(:html) { form.to_s }
   let(:person_class) do
     Class.new do

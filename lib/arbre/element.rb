@@ -38,7 +38,7 @@ module Arbre
       return unless child
 
       if child.is_a?(Array)
-        child.each{|item| add_child(item) }
+        child.each {|item| add_child(item) }
         return @children
       end
 
@@ -88,7 +88,7 @@ module Arbre
 
     # TODO: Shouldn't grab whole tree
     def find_first_ancestor(type)
-      ancestors.find{|a| a.is_a?(type) }
+      ancestors.find {|a| a.is_a?(type) }
     end
 
     def content=(contents)

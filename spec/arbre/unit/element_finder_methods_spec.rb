@@ -2,8 +2,8 @@
 require 'spec_helper'
 
 RSpec.describe Arbre::Element, "Finder Methods" do
-  let(:assigns){ {} }
-  let(:helpers){ {} }
+  let(:assigns) { {} }
+  let(:helpers) { {} }
 
   describe "finding elements by tag name" do
 

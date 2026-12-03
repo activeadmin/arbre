@@ -2,7 +2,7 @@
 require 'rails/rails_spec_helper'
 
 RSpec.describe "Rendering with Arbre", type: :request do
-  let(:body){ response.body }
+  let(:body) { response.body }
   let(:controller_class) do
     Class.new(ActionController::Base) do
       append_view_path File.expand_path("../templates", __dir__)
