@@ -56,7 +56,28 @@ Capybara/SpecificActions:
 Capybara/SpecificFinders:
   Enabled: true
 
+Layout/AccessModifierIndentation:
+  Enabled: true
+
+Layout/ArgumentAlignment:
+  Enabled: true
+
+Layout/CaseIndentation:
+  Enabled: true
+
+Layout/ClosingParenthesisIndentation:
+  Enabled: true
+
 Layout/CommentIndentation:
+  Enabled: true
+
+Layout/ElseAlignment:
+  Enabled: true
+
+Layout/EndAlignment:
+  Enabled: true
+
+Layout/EndOfLine:
   Enabled: true
 
 Layout/EmptyLines:
@@ -71,6 +92,18 @@ Layout/EmptyLinesAroundClassBody:
 Layout/ExtraSpacing:
   Enabled: true
 
+Layout/FirstArgumentIndentation:
+  Enabled: true
+
+Layout/FirstHashElementIndentation:
+  Enabled: true
+
+Layout/FirstParameterIndentation:
+  Enabled: true
+
+Layout/HashAlignment:
+  Enabled: true
+
 Layout/HeredocIndentation:
   Enabled: true
 
@@ -83,6 +116,30 @@ Layout/IndentationStyle:
 Layout/IndentationWidth:
   Enabled: true
 
+Layout/ParameterAlignment:
+  Enabled: true
+
+Layout/SpaceAfterComma:
+  Enabled: true
+
+Layout/SpaceAroundEqualsInParameterDefault:
+  Enabled: true
+
+Layout/SpaceAroundOperators:
+  Enabled: true
+
+Layout/SpaceBeforeBlockBraces:
+  Enabled: true
+
+Layout/SpaceBeforeComma:
+  Enabled: true
+
+Layout/SpaceBeforeComment:
+  Enabled: true
+
+Layout/SpaceBeforeFirstArg:
+  Enabled: true
+
 Layout/TrailingEmptyLines:
   Enabled: true
 
@@ -93,6 +150,15 @@ Lint/AmbiguousOperator:
   Enabled: true
 
 Lint/AmbiguousRegexpLiteral:
+  Enabled: true
+
+Lint/ParenthesesAsGroupedExpression:
+  Enabled: true
+
+Lint/RedundantStringCoercion:
+  Enabled: true
+
+Lint/UselessAccessModifier:
   Enabled: true
 
 Lint/UselessAssignment:
