@@ -112,13 +112,19 @@ module Arbre
       end
 
       INDENT_SIZE = 2
+      INDENTS = Array.new(32) { |level| (' ' * level * INDENT_SIZE).freeze }.freeze
+      private_constant :INDENTS
 
       def indent(open_tag, child_content, close_tag)
-        spaces = ' ' * indent_level * INDENT_SIZE
+        level = indent_level
+        spaces = level.instance_of?(Integer) && level >= 0 && level < INDENTS.size ? INDENTS[level] : ' ' * level * INDENT_SIZE
 
         # Sized up front so appending the children does not grow it again.
-        html = String.new(encoding: Encoding::UTF_8, capacity: spaces.bytesize * 2 + open_tag.bytesize +
-                                                               child_content.bytesize + close_tag.bytesize + 2)
+        capacity = spaces.bytesize * 2 + 2
+        capacity += open_tag.bytesize if String === open_tag
+        capacity += child_content.bytesize if String === child_content
+        capacity += close_tag.bytesize if String === close_tag
+        html = String.new(encoding: Encoding::UTF_8, capacity: capacity)
 
         if no_child? || child_is_text?
           if self_closing_tag?
