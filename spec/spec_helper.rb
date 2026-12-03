@@ -10,10 +10,10 @@ if ENV.fetch('COVERAGE', false)
   end
 end
 
-require 'support/bundle'
+require_relative 'support/bundle'
 require 'combustion'
 require 'arbre'
-require 'support/arbre_helpers'
+require_relative 'support/arbre_helpers'
 
 RSpec.configure do |config|
   config.include ArbreHelpers

@@ -1,6 +1,5 @@
 # frozen_string_literal: true
-$:.push File.expand_path("../lib", __FILE__)
-require "arbre/version"
+require_relative 'lib/arbre/version'
 
 Gem::Specification.new do |s|
   s.name        = "arbre"
