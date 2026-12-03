@@ -29,6 +29,15 @@ RSpec.describe "Rendering admin pages with Arbre", type: :request do
     end
   end
 
+  # ActiveAdmin wraps form actions around the rendered children in #to_s.
+  let(:form_actions_component) do
+    Class.new(Arbre::Rails::Forms::FormBuilderProxy) do
+      def to_s
+        '<fieldset class="actions"><ol>'.html_safe + children.to_s + '</ol></fieldset>'.html_safe
+      end
+    end
+  end
+
   let(:controller_class) do
     Class.new(ActionController::Base) do
       append_view_path File.expand_path("../templates", __dir__)
@@ -73,6 +82,7 @@ RSpec.describe "Rendering admin pages with Arbre", type: :request do
     stub_const("AdminRenderingController", controller_class)
     stub_const("DeliveryPanel", panel_component)
     stub_const("DeliveryFrame", frame_component)
+    stub_const("DeliveryFormActions", form_actions_component)
   end
 
   it "renders a table built across partials inside an ERB layout" do
@@ -159,7 +169,8 @@ RSpec.describe "Rendering admin pages with Arbre", type: :request do
     expect(html).to have_css("form fieldset label[for='delivery_name']", exact_text: "Depot")
     expect(html).to have_field("Depot", with: 'Marché <Nord> & "East"', name: "delivery[name]")
     expect(html).to have_field("Notify", type: "checkbox", name: "delivery[preferences][notify]")
-    expect(html).to have_css("form > button[type='submit']", exact_text: "Save")
+    expect(html).to have_css("form > fieldset.actions > ol > li > button[type='submit']", exact_text: "Save", count: 1)
+    expect(html).to have_button("Save", count: 1)
     expect(html).to have_css("turbo-frame > p", exact_text: "Changes affect the next delivery.")
     expect(html).to have_no_css("form turbo-frame, form p, .fields_for_proxy")
   end
