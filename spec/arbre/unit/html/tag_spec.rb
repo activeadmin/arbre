@@ -152,4 +152,44 @@ RSpec.describe Arbre::HTML::Tag do
 
   end
 
+  describe "indentation" do
+    it "indents tags nested deeper than 32 levels" do
+      html = Arbre::Context.new do
+        nest = ->(depth) { depth.zero? ? span("leaf") : div { nest.(depth - 1) } }
+        nest.(40)
+      end.to_s
+
+      expect(html.lines[40]).to eq("#{' ' * 80}<span>leaf</span>\n")
+    end
+
+    it "uses an indent_level that is not an Integer as before" do
+      stub_const("HalfLevel", Class.new(described_class) do
+        def indent_level
+          1.5
+        end
+      end)
+      tag = HalfLevel.new
+      tag.build("x")
+
+      expect(tag.to_s).to eq("  <halflevel>x</halflevel>\n")
+    end
+
+    it "appends a content that is not a String" do
+      stub_const("ElementContent", Class.new(described_class) do
+        def content
+          Arbre::HTML::Span.new.tap { |span| span.build("x") }
+        end
+      end)
+      tag = ElementContent.new
+      tag.build("ignored")
+
+      expect(tag.to_s).to eq("<elementcontent><span>x</span>\n</elementcontent>\n")
+    end
+
+    it "returns a UTF-8 String from indent" do
+      tag.build("x")
+
+      expect(tag.send(:indent, "<a>", "x", "</a>")).to be_an_instance_of(String).and have_attributes(encoding: Encoding::UTF_8)
+    end
+  end
 end

@@ -3,6 +3,7 @@
 ## Unreleased
 
 * Drop support for Ruby 3.2 and earlier versions
+* Allocate fewer objects when rendering [#756][] by [@senid231][]
 
 ## 2.2.2 [☰](https://github.com/activeadmin/arbre/compare/v2.2.1...v2.2.2)
 
@@ -172,6 +173,7 @@ Initial release and extraction from Active Admin
 [#644]: https://github.com/activeadmin/arbre/pull/644
 [#655]: https://github.com/activeadmin/arbre/pull/655
 [#700]: https://github.com/activeadmin/arbre/pull/700
+[#756]: https://github.com/activeadmin/arbre/pull/756
 
 [@aramvisser]: https://github.com/aramvisser
 [@LTe]: https://github.com/LTe
@@ -198,3 +200,4 @@ Initial release and extraction from Active Admin
 [@Earlopain]: https://github.com/Earlopain
 [@budu]: https://github.com/budu
 [@drcapulet]: https://github.com/drcapulet
+[@senid231]: https://github.com/senid231
