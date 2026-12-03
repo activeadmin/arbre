@@ -685,7 +685,17 @@ RSpec/VoidExpect:
 RSpec/Yield:
   Enabled: true
 
+Style/Dir:
+  Enabled: true
+
 Style/Encoding:
+  Enabled: true
+
+Style/EndlessMethod:
+  Enabled: true
+  EnforcedStyle: disallow
+
+Style/ExpandPathArguments:
   Enabled: true
 
 Style/FrozenStringLiteralComment:
@@ -695,4 +705,14 @@ Style/FrozenStringLiteralComment:
     - '**/*.arb'
 
 Style/HashSyntax:
+  Enabled: true
+
+Style/ParallelAssignment:
+  Enabled: true
+
+Style/SingleLineMethods:
+  Enabled: true
+  AllowIfMethodIsEmpty: false
+
+Style/TrailingCommaInArguments:
   Enabled: true
