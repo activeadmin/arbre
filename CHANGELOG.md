@@ -1,6 +1,6 @@
 # Changelog
 
-## unreleased
+## 2.2.2 [☰](https://github.com/activeadmin/arbre/compare/v2.2.1...v2.2.2)
 
 * Replace characters that are not allowed in attribute names with `_`
 

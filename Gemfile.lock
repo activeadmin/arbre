@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    arbre (2.2.1)
+    arbre (2.2.2)
       activesupport (>= 7.0)
 
 GEM
