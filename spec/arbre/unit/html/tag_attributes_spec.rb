@@ -99,8 +99,28 @@ describe Arbre::HTML::Tag, "Attributes" do
     end
 
     it "escapes attribute names" do
-      tag.set_attribute(">bad", "things")
-      expect(tag.to_s).to eq "<tag &gt;bad=\"things\"></tag>\n"
+      tag.set_attribute("<bad&", "things")
+      expect(tag.to_s).to eq "<tag &lt;bad&amp;=\"things\"></tag>\n"
+    end
+
+    it "replaces characters that are not allowed in attribute names" do
+      tag.set_attribute("a b\tc\nd\u0000e\u0085f\"g'h/i=j>k", "things")
+      expect(tag.to_s).to eq "<tag a_b_c_d_e_f_g_h_i_j_k=\"things\"></tag>\n"
+    end
+
+    it "replaces characters that are not allowed in nested attribute names" do
+      tag.build data: { "a b" => { "c=d" => "things" } }
+      expect(tag.to_s).to eq "<tag data-a_b-c_d=\"things\"></tag>\n"
+    end
+
+    it "keeps attribute names that are allowed" do
+      tag.build "@click" => "a", ":class" => "b", "x-on:click.prevent" => "c", "[value]" => "d", "(click)" => "e", "#ref" => "f", "café" => "g"
+      expect(tag.to_s).to eq "<tag @click=\"a\" :class=\"b\" x-on:click.prevent=\"c\" [value]=\"d\" (click)=\"e\" #ref=\"f\" café=\"g\"></tag>\n"
+    end
+
+    it "replaces characters that are not allowed in attribute names with a non-UTF-8 encoding" do
+      tag.set_attribute("café bar".encode(Encoding::ISO_8859_1), "things")
+      expect(tag.attributes.to_s).to eq "café_bar=\"things\"".encode(Encoding::ISO_8859_1)
     end
   end
 end
