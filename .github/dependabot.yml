@@ -18,9 +18,6 @@ updates:
     patterns:
       - "*"
     multi-ecosystem-group: bundler
-    ignore:
-      - dependency-name: parallel
-        versions: ">= 2.0" # TODO: remove when dropping Ruby < 3.3 compatibility
   - package-ecosystem: bundler
     directory: /gemfiles/rails_70
     versioning-strategy: lockfile-only
@@ -28,8 +25,6 @@ updates:
       - "*"
     multi-ecosystem-group: bundler
     ignore:
-      - dependency-name: parallel
-        versions: ">= 2.0" # TODO: remove when dropping Ruby < 3.3 compatibility
       - dependency-name: rails
         versions: ">= 7.1.0"
       - dependency-name: railties
@@ -45,8 +40,6 @@ updates:
     ignore:
       - dependency-name: erb
         versions: ">= 5"
-      - dependency-name: parallel
-        versions: ">= 2.0" # TODO: remove when dropping Ruby < 3.3 compatibility
       - dependency-name: rails
         versions: ">= 7.2.0"
       - dependency-name: railties
@@ -64,8 +57,6 @@ updates:
         versions: ">= 3" # TODO: remove when dropping Rails 7.2 (see rails/rails#56620)
       - dependency-name: erb
         versions: ">= 5"
-      - dependency-name: parallel
-        versions: ">= 2.0" # TODO: remove when dropping Ruby < 3.3 compatibility
       - dependency-name: rails
         versions: ">= 8.0.0"
       - dependency-name: railties
@@ -77,8 +68,6 @@ updates:
       - "*"
     multi-ecosystem-group: bundler
     ignore:
-      - dependency-name: parallel
-        versions: ">= 2.0" # TODO: remove when dropping Ruby < 3.3 compatibility
       - dependency-name: rails
         versions: ">= 8.1.0"
       - dependency-name: railties

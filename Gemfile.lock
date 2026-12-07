@@ -317,7 +317,6 @@ DEPENDENCIES
   arbre!
   capybara
   combustion
-  parallel (~> 1.28)
   pry
   rails (~> 8.1.0)
   rake
