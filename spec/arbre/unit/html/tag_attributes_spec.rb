@@ -123,4 +123,36 @@ RSpec.describe Arbre::HTML::Tag, "Attributes" do
       expect(tag.attributes.to_s).to eq "café_bar=\"things\"".encode(Encoding::ISO_8859_1)
     end
   end
+
+  describe Arbre::HTML::Attributes do
+    let(:attributes) { described_class.new }
+
+    it "returns a new unfrozen String from attribute_name" do
+      name = "data-id".encode(Encoding::US_ASCII).freeze
+
+      result = attributes.send(:attribute_name, name)
+
+      expect(result).to eq("data-id")
+      expect(result).to be_an_instance_of(String).and have_attributes(encoding: Encoding::US_ASCII)
+      expect(result).not_to be_frozen
+      expect(result).not_to equal(name)
+    end
+
+    it "returns a String from attribute_name for an html safe name" do
+      result = attributes.send(:attribute_name, "data-id".html_safe)
+
+      expect(result).to be_an_instance_of(String)
+      expect(result).not_to be_html_safe
+    end
+
+    it "flattens Symbol, String and nested keys with dashes" do
+      attributes.merge!(id: 1, "title" => 2, data: { a: 3, "b" => { c: 4 } }, 5 => 6)
+
+      expect(attributes.send(:flatten_hash)).to eq("id" => 1, "title" => 2, "data-a" => 3, "data-b-c" => 4, "5" => 6)
+    end
+
+    it "renders no attributes as an empty US-ASCII String" do
+      expect(attributes.to_s).to eq("").and have_attributes(encoding: Encoding::US_ASCII)
+    end
+  end
 end
