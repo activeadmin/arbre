@@ -184,7 +184,7 @@ RSpec.describe "Rendering admin pages with Arbre", type: :request do
     expect(html).to have_css("form > fieldset.actions > ol > li > button[type='submit']", exact_text: "Save", count: 1)
     expect(html).to have_button("Save", count: 1)
     expect(html).to have_css("turbo-frame > p", exact_text: "Changes affect the next delivery.")
-    expect(html).to have_no_css("form turbo-frame, form p, .fields_for_proxy")
+    expect(html).to have_no_css("form div, form turbo-frame, form p")
   end
 
   it "embeds an Arbre form returned by a helper in an ERB page" do

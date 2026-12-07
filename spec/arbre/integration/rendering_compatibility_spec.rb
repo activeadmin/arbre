@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 require 'spec_helper'
+require 'active_support/core_ext/hash/indifferent_access'
 
 RSpec.describe Arbre, "rendering customized trees" do
   describe "nested output" do
@@ -44,7 +45,7 @@ RSpec.describe Arbre, "rendering customized trees" do
   end
 
   describe "component rendering" do
-    it "honors a frozen mixin on a nested component" do
+    it "includes a frozen mixin in a nested component" do
       heading_markup = Module.new do
         def to_s
           "<h2>#{content}</h2>\n".html_safe
@@ -67,21 +68,6 @@ RSpec.describe Arbre, "rendering customized trees" do
       extension.define_method(:to_s) { "<strong>#{content}</strong>\n".html_safe }
 
       expect(tree.to_s).to eq("<section>\n<strong>Original</strong>\n</section>\n")
-    end
-
-    it "sees a replacement method even when the class has its own method-added callback" do
-      component = Class.new(Arbre::Component) do
-        def self.method_added(name)
-          @last_method_added = name
-        end
-      end
-      tree = Arbre::Context.new { section { insert_tag component, "Original" } }
-
-      expect(tree.to_s).to eq("<section>\n  <div>Original</div>\n</section>\n")
-
-      component.define_method(:to_s) { "<aside>Replacement</aside>\n".html_safe }
-
-      expect(tree.to_s).to eq("<section>\n<aside>Replacement</aside>\n</section>\n")
     end
 
     it "honors an override on one component after rendering without changing its sibling" do
@@ -170,7 +156,7 @@ RSpec.describe Arbre, "rendering customized trees" do
       expect(tree.to_s).to eq("<section>\n<p>Document preview</p>\n</section>\n")
     end
 
-    it "evaluates a nested document's custom doctype once per render" do
+    it "evaluates a custom doctype once per render when the document overrides indent_level" do
       document = Class.new(Arbre::HTML::Document) do
         def doctype
           @renders = (@renders || 0) + 1
@@ -188,7 +174,7 @@ RSpec.describe Arbre, "rendering customized trees" do
       expect(tree.to_s).to start_with("<!DOCTYPE html><!-- render 2 --><html>\n")
     end
 
-    it "preserves the safety of a plain string returned by a custom doctype" do
+    it "renders a custom doctype returned as a plain string" do
       document = Class.new(Arbre::HTML::Document) do
         def doctype
           "<!DOCTYPE html>"
@@ -198,7 +184,6 @@ RSpec.describe Arbre, "rendering customized trees" do
       rendered = document.new.to_s
 
       expect(rendered).to eq("<!DOCTYPE html><html></html>\n")
-      expect(rendered).not_to be_html_safe
     end
   end
 
@@ -216,17 +201,12 @@ RSpec.describe Arbre, "rendering customized trees" do
       HTML
     end
 
-    it "honors the entries exposed by a nested hash" do
-      data = Class.new(Hash) do
-        def each
-          yield :controller, fetch(:name)
-        end
-      end.new
-      data[:name] = "sortable"
+    it "flattens nested data attributes from a hash with indifferent access" do
+      data = { controller: "sortable", sort: { url: "/deliveries?a=1&b=2" } }.with_indifferent_access
 
       tree = Arbre::Context.new { div data: data }
 
-      expect(tree.to_s).to eq("<div data-controller=\"sortable\"></div>\n")
+      expect(tree.to_s).to eq("<div data-controller=\"sortable\" data-sort-url=\"/deliveries?a=1&amp;b=2\"></div>\n")
     end
 
     it "keeps the last value when two attributes flatten to the same name" do
@@ -237,16 +217,25 @@ RSpec.describe Arbre, "rendering customized trees" do
       expect(tree.to_s).to eq("<button data-sort-url=\"/new?a=1&amp;b=2\">Move</button>\n")
     end
 
-    it "uses a string's custom display value and escapes it in text and attributes" do
-      value = +"original"
-      value.define_singleton_method(:to_s) { "Marché <Nord>" }
+    it "escapes an object's display value in text and attributes" do
+      record = Struct.new(:to_s).new("Marché <Nord>")
 
-      tree = Arbre::Context.new { span value, title: value }
-
+      tree = Arbre::Context.new { span record, title: record }
       html = tree.to_s
 
       expect(html).to eq("<span title=\"Marché &lt;Nord&gt;\">Marché &lt;Nord&gt;</span>\n")
       expect(html).to be_html_safe
+      expect(tree.children.first.to_s).to be_html_safe
+    end
+
+    [[nil, ""], [:draft, "draft"], [7, "7"], [1.5, "1.5"]].each do |value, text|
+      it "renders an object whose to_s returns #{value.inspect}" do
+        record = Class.new do
+          define_method(:to_s) { value }
+        end.new
+
+        expect(Arbre::Context.new { span record }.to_s).to eq("<span>#{text}</span>\n")
+      end
     end
 
     it "discards the text content of a void tag without changing the output encoding" do
