@@ -15,6 +15,8 @@ RSpec.describe "Rendering admin pages with Arbre", type: :request do
         @body ? @body.add_child(child) : super
       end
 
+      # Arbre only appends a block's return value to an element without
+      # children, so ignore the heading and report on the body.
       def children?
         @body.children?
       end
@@ -140,9 +142,16 @@ RSpec.describe "Rendering admin pages with Arbre", type: :request do
     get "/deliveries", params: { empty: "1" }
 
     expect(response).to be_successful
-    expect(response.body).to have_css(".panel > .panel-body", text: /\A\s*No deliveries & no changes\s*\z/, count: 1)
-    expect(response.body).to include("No deliveries &amp; no changes")
-    expect(response.body).to have_no_table
+    expect(response.body).to eq(<<~HTML)
+      <!DOCTYPE html>
+      <main id="admin">
+      <div class="panel">
+        <h2>Deliveries</h2>
+        <div class="panel-body">No deliveries &amp; no changes</div>
+      </div>
+
+      </main>
+    HTML
   end
 
   it "renders a helper's status tag and formatted text once in their own detail rows" do
@@ -181,6 +190,9 @@ RSpec.describe "Rendering admin pages with Arbre", type: :request do
     expect(html).to have_css("form fieldset label[for='delivery_name']", exact_text: "Depot")
     expect(html).to have_field("Depot", with: 'Marché <Nord> & "East"', name: "delivery[name]")
     expect(html).to have_field("Notify", type: "checkbox", name: "delivery[preferences][notify]")
+    expect(html).to have_css("form > fieldset > input#delivery_name")
+    expect(html).to have_css("form > fieldset > input#delivery_preferences_notify")
+    expect(html).to have_css("form > fieldset:not(.actions) + fieldset.actions")
     expect(html).to have_css("form > fieldset.actions > ol > li > button[type='submit']", exact_text: "Save", count: 1)
     expect(html).to have_button("Save", count: 1)
     expect(html).to have_css("turbo-frame > p", exact_text: "Changes affect the next delivery.")

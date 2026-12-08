@@ -6,6 +6,7 @@ RSpec.describe Arbre, "rendering customized trees" do
   describe "nested output" do
     it "preserves indentation in a deep tree and in a subtree rendered on its own" do
       tree = Arbre::Context.new
+      # Deeper than the 32 indentation levels that #756 caches.
       levels = 36
       subtree = levels.times.reduce(tree) do |parent, _|
         tree.within(parent) { tree.div }
@@ -70,7 +71,7 @@ RSpec.describe Arbre, "rendering customized trees" do
       expect(tree.to_s).to eq("<section>\n<strong>Original</strong>\n</section>\n")
     end
 
-    it "honors an override on one component after rendering without changing its sibling" do
+    it "honors an override on one element after rendering without changing its sibling" do
       first = nil
       tree = Arbre::Context.new do
         section do
@@ -90,7 +91,7 @@ RSpec.describe Arbre, "rendering customized trees" do
       expect(tree.to_s).to eq("<section>\n<!-- first -->\n  <span>First</span>\n  <span>Second</span>\n</section>\n")
     end
 
-    it "allows a custom renderer to omit a tag hook it never calls" do
+    it "does not call closing_tag on a component that overrides to_s" do
       component = Class.new(Arbre::Component) do
         undef_method :closing_tag
 
@@ -140,7 +141,7 @@ RSpec.describe Arbre, "rendering customized trees" do
   end
 
   describe "document rendering" do
-    it "lets a nested document replace its renderer without using its doctype" do
+    it "does not call doctype on a nested document that overrides to_s" do
       document = Class.new(Arbre::HTML::Document) do
         def doctype
           raise "Doctype is not part of this fragment"
@@ -156,15 +157,11 @@ RSpec.describe Arbre, "rendering customized trees" do
       expect(tree.to_s).to eq("<section>\n<p>Document preview</p>\n</section>\n")
     end
 
-    it "evaluates a custom doctype once per render when the document overrides indent_level" do
+    it "evaluates a custom doctype once per render" do
       document = Class.new(Arbre::HTML::Document) do
         def doctype
           @renders = (@renders || 0) + 1
           "<!DOCTYPE html><!-- render #{@renders} -->".html_safe
-        end
-
-        def indent_level
-          0
         end
       end
 
@@ -188,7 +185,7 @@ RSpec.describe Arbre, "rendering customized trees" do
   end
 
   describe "attribute and text conversion" do
-    it "uses a custom attribute serializer on only the tag that defines it" do
+    it "uses a custom attributes to_s on only the tag that defines it" do
       tree = Arbre::Context.new do
         first = span "First", title: "unused"
         first.attributes.define_singleton_method(:to_s) { 'data-source="custom"' }
@@ -230,15 +227,13 @@ RSpec.describe Arbre, "rendering customized trees" do
 
     [[nil, ""], [:draft, "draft"], [7, "7"], [1.5, "1.5"]].each do |value, text|
       it "renders an object whose to_s returns #{value.inspect}" do
-        record = Class.new do
-          define_method(:to_s) { value }
-        end.new
+        record = Struct.new(:to_s).new(value)
 
         expect(Arbre::Context.new { span record }.to_s).to eq("<span>#{text}</span>\n")
       end
     end
 
-    it "discards the text content of a void tag without changing the output encoding" do
+    it "discards the text content of a self-closing tag without changing the output encoding" do
       text = "☃".encode(Encoding::UTF_16LE).html_safe
       tree = Arbre::Context.new do
         div do
