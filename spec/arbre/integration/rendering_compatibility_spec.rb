@@ -43,6 +43,24 @@ RSpec.describe Arbre, "rendering customized trees" do
       expect(statuses.to_s).to eq("  <span>Ready &amp; packed</span>\n")
       expect(first_render).to eq("<section>\n  <span>Waiting</span>\n</section>\n")
     end
+
+    it "indents a context rendered before it is nested" do
+      # A context renders itself when asked for String methods such as present? or length.
+      status = Arbre::Context.new { span "Ready", class: "status" }
+      expect(status.to_s).to eq("<span class=\"status\">Ready</span>\n")
+
+      tree = Arbre::Context.new { table { tr { td status } } }
+
+      expect(tree.to_s).to eq(<<~HTML)
+        <table>
+          <tr>
+            <td>
+              <span class="status">Ready</span>
+            </td>
+          </tr>
+        </table>
+      HTML
+    end
   end
 
   describe "component rendering" do
@@ -223,6 +241,28 @@ RSpec.describe Arbre, "rendering customized trees" do
       expect(html).to eq("<span title=\"Marché &lt;Nord&gt;\">Marché &lt;Nord&gt;</span>\n")
       expect(html).to be_html_safe
       expect(tree.children.first.to_s).to be_html_safe
+    end
+
+    it "renders attributes changed after the first render" do
+      tree = Arbre::Context.new { span "Waiting", class: "status" }
+      expect(tree.to_s).to eq("<span class=\"status\">Waiting</span>\n")
+
+      status = tree.children.first
+      status.add_class("ready")
+      status.set_attribute(:title, "Packed & sent")
+
+      expect(tree.to_s).to eq("<span class=\"status ready\" title=\"Packed &amp; sent\">Waiting</span>\n")
+    end
+
+    it "converts text when it renders, not when it is added" do
+      label = Struct.new(:to_s).new("Draft")
+      tree = Arbre::Context.new { span label }
+
+      label.to_s = "Ready & packed"
+      expect(tree.to_s).to eq("<span>Ready &amp; packed</span>\n")
+
+      label.to_s = "Sent"
+      expect(tree.to_s).to eq("<span>Sent</span>\n")
     end
 
     [[nil, ""], [:draft, "draft"], [7, "7"], [1.5, "1.5"]].each do |value, text|
