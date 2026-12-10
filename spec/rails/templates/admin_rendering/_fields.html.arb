@@ -1,0 +1,11 @@
+context.instance_eval do
+  fieldset do
+    legend "Details & notes"
+    form.label :name, "Depot"
+    form.text_field :name, value: name
+    form.fields_for :preferences do |preferences|
+      preferences.label :notify, "Notify"
+      preferences.check_box :notify
+    end
+  end
+end

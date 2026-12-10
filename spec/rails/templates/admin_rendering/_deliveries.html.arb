@@ -1,0 +1,26 @@
+# Add the table to the panel that rendered this partial.
+context.instance_eval do
+  table class: "deliveries" do
+    thead do
+      tr do
+        th "Depot"
+        th "Baskets"
+      end
+    end
+
+    tbody data: { controller: "sortable" } do
+      rows = deliveries.map do |delivery|
+        tr id: "delivery_#{delivery.fetch(:id)}",
+           data: { sort: { url: "/deliveries/#{delivery.fetch(:id)}?move=up&source=admin", enabled: true, order: nil } }
+      end
+
+      # ActiveAdmin fills existing rows one column at a time.
+      deliveries.zip(rows).each do |delivery, row|
+        within(row) { td { render "admin_rendering/depot", delivery: delivery } }
+      end
+      deliveries.zip(rows).each do |delivery, row|
+        within(row) { td { strong delivery.fetch(:count) } }
+      end
+    end
+  end
+end

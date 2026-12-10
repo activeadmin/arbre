@@ -1,0 +1,9 @@
+insert_tag DeliveryFrame, id: "delivery-form", data: { delivery: { target: "frame" } } do
+  form_for :delivery, url: "/deliveries/1", method: :patch do |form|
+    render "admin_rendering/fields", context: self, form: form, name: name
+    insert_tag DeliveryFormActions do
+      li { button "Save", type: "submit" }
+    end
+  end
+  para "Changes affect the next delivery."
+end

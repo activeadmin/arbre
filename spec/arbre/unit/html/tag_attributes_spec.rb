@@ -113,6 +113,11 @@ RSpec.describe Arbre::HTML::Tag, "Attributes" do
       expect(tag.to_s).to eq "<tag data-a_b-c_d=\"things\"></tag>\n"
     end
 
+    it "replaces characters that are not allowed in nested symbol attribute names" do
+      tag.build data: { "a b": "x", "c=d": { "e>f": "y" } }
+      expect(tag.to_s).to eq "<tag data-a_b=\"x\" data-c_d-e_f=\"y\"></tag>\n"
+    end
+
     it "keeps attribute names that are allowed" do
       tag.build "@click" => "a", ":class" => "b", "x-on:click.prevent" => "c", "[value]" => "d", "(click)" => "e", "#ref" => "f", "café" => "g"
       expect(tag.to_s).to eq "<tag @click=\"a\" :class=\"b\" x-on:click.prevent=\"c\" [value]=\"d\" (click)=\"e\" #ref=\"f\" café=\"g\"></tag>\n"
