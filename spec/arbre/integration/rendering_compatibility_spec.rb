@@ -6,8 +6,8 @@ RSpec.describe Arbre, "rendering customized trees" do
   describe "nested output" do
     it "preserves indentation in a deep tree and in a subtree rendered on its own" do
       tree = Arbre::Context.new
-      # Deeper than the 32 indentation levels that #756 caches.
-      levels = 36
+      # Deep enough to go past a small fixed-size indentation cache.
+      levels = 100
       subtree = levels.times.reduce(tree) do |parent, _|
         tree.within(parent) { tree.div }
       end
@@ -45,8 +45,9 @@ RSpec.describe Arbre, "rendering customized trees" do
     end
 
     it "indents a context rendered before it is nested" do
-      # A context renders itself when asked for String methods such as present? or length.
       status = Arbre::Context.new { span "Ready", class: "status" }
+      # blank? renders and caches the HTML, as ActiveAdmin's attributes table does.
+      expect(status).not_to be_blank
       expect(status.to_s).to eq("<span class=\"status\">Ready</span>\n")
 
       tree = Arbre::Context.new { table { tr { td status } } }
