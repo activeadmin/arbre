@@ -9,12 +9,12 @@ module Arbre
         # Since label and select are Arbre Elements already, we must
         # override it here instead of letting method_missing
         # deal with it
-        def label(*args)
-          proxy_call_to_form :label, *args
+        def label(...)
+          proxy_call_to_form(:label, ...)
         end
 
-        def select(*args)
-          proxy_call_to_form :select, *args
+        def select(...)
+          proxy_call_to_form(:select, ...)
         end
 
         def respond_to_missing?(method, include_all)
@@ -27,8 +27,8 @@ module Arbre
 
         private
 
-        def proxy_call_to_form(method, *args, &block)
-          text_node form_builder.send(method, *args, &block)
+        def proxy_call_to_form(method, ...)
+          text_node form_builder.send(method, ...)
         end
 
         ruby2_keywords def method_missing(method, *args, &block)

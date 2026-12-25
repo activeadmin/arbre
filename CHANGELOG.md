@@ -3,6 +3,7 @@
 ## Unreleased
 
 * Drop support for Ruby 3.2 and earlier versions
+* Pass blocks to `label` and `select`, and keyword arguments to all form builder methods in `form_for`
 
 ## 2.2.2 [☰](https://github.com/activeadmin/arbre/compare/v2.2.1...v2.2.2)
 

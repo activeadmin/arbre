@@ -56,6 +56,32 @@ RSpec.describe "Forms" do
 
   end
 
+  describe "building a form with blocks and keyword arguments" do
+
+    let(:form) do
+      arbre do
+        form_for MockPerson.new, url: "/" do |f|
+          f.label(:name) { "Your name" }
+          f.select(:name) { "<option>Ann</option>".html_safe }
+          f.fields(:address, model: MockPerson.new) { |address| address.text_field(:name) }
+        end
+      end
+    end
+
+    it "passes the block to label" do
+      expect(html).to have_css("label[for=mock_person_name]", text: "Your name")
+    end
+
+    it "passes the block to select" do
+      expect(html).to have_css("select > option", text: "Ann")
+    end
+
+    it "passes the keyword arguments" do
+      expect(html).to have_field("mock_person[address][name]")
+    end
+
+  end
+
   describe "building a form with fields for" do
 
     let(:form) do
