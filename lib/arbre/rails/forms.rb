@@ -17,6 +17,15 @@ module Arbre
           proxy_call_to_form(:select, ...)
         end
 
+        # Rails 8.0 added textarea to the form builder, older versions keep the tag
+        def textarea(...)
+          form_builder.respond_to?(:textarea) ? proxy_call_to_form(:textarea, ...) : super(...)
+        end
+
+        def object
+          form_builder.object
+        end
+
         def respond_to_missing?(method, include_all)
           if form_builder && form_builder.respond_to?(method, include_all)
             true
