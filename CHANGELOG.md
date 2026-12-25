@@ -4,6 +4,7 @@
 
 * Drop support for Ruby 3.2 and earlier versions
 * Forward blocks to `label` and `select` and keyword arguments to all form builder methods in `form_for`
+* Fix `f.textarea` and `f.object` in `form_for` to render a bound textarea (Rails `>= 8.0`) and return the form object, respectively
 
 ## 2.2.2 [☰](https://github.com/activeadmin/arbre/compare/v2.2.1...v2.2.2)
 
