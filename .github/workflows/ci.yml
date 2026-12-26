@@ -20,6 +20,7 @@ jobs:
           - "3.3"
           - "3.4"
           - "4.0"
+          - "4.1"
         rails:
           - rails_70
           - rails_71
@@ -34,6 +35,12 @@ jobs:
           - ruby: "4.0"
             rails: rails_71
           - ruby: "4.0"
+            rails: rails_72
+          - ruby: "4.1"
+            rails: rails_70
+          - ruby: "4.1"
+            rails: rails_71
+          - ruby: "4.1"
             rails: rails_72
     steps:
       - uses: actions/checkout@v7
