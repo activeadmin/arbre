@@ -1,0 +1,3 @@
+insert_tag DeliveryPanel, "Delivery" do
+  render "admin_rendering/details", context: self, depot: depot, count: count
+end

@@ -1,0 +1,9 @@
+<section>
+  <h2>Comments</h2>
+  <%= comment_form do |form|
+    form.label :body, "Comment"
+    form.text_area :body, value: note
+    form.submit "Add comment"
+  end %>
+  <p>End of comments</p>
+</section>

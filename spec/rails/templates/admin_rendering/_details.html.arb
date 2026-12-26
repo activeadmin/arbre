@@ -1,0 +1,14 @@
+context.instance_eval do
+  table do
+    tr do
+      th "Status"
+      # ActiveAdmin's attributes table checks blank? before nesting the value.
+      status = delivery_status("Ready")
+      td status.blank? ? "-" : status
+    end
+    tr do
+      th "Summary"
+      td safe_join([depot, tag.strong("#{count} baskets")], " / ")
+    end
+  end
+end

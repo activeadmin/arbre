@@ -1,0 +1,1 @@
+<%= safe_join([link_to(delivery.fetch(:name), "/deliveries/#{delivery.fetch(:id)}/edit"), tag.span(delivery.fetch(:status), class: "status")], " ") -%>
