@@ -4,6 +4,7 @@
 
 * Drop support for Ruby 3.2 and earlier versions
 * Forward blocks to `label` and `select` and keyword arguments to all form builder methods in `form_for`
+* Preserve CSS classes passed as symbols when reading or updating the class list
 
 ## 2.2.2 [☰](https://github.com/activeadmin/arbre/compare/v2.2.1...v2.2.2)
 
