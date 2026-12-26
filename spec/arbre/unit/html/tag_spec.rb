@@ -132,6 +132,18 @@ RSpec.describe Arbre::HTML::Tag do
       expect(tag.class_names).to eq("")
     end
 
+    it "removes a class given as a symbol" do
+      tag.add_class "first second"
+      tag.remove_class :first
+      expect(tag.class_names).to eq("second")
+    end
+
+    it "removes several classes separated with space" do
+      tag.add_class "first second third"
+      tag.remove_class "first third"
+      expect(tag.class_names).to eq("second")
+    end
+
     it "does not add a class if it already exists" do
       tag.add_class "hello_world"
       tag.add_class "hello_world"
