@@ -50,6 +50,16 @@ RSpec.describe Arbre::Element, "Finder Methods" do
       expect(elements[1]).to be_instance_of(Arbre::HTML::Li)
       expect(elements[1].parent).to eq(elements[0])
     end
+
+    it "accepts a symbol" do
+      html = arbre do
+        ul
+        li
+      end
+      elements = html.get_elements_by_tag_name(:li)
+      expect(elements.size).to eq(1)
+      expect(elements[0]).to be_instance_of(Arbre::HTML::Li)
+    end
   end
 
   #TODO: describe "finding an element by id"
@@ -109,6 +119,16 @@ RSpec.describe Arbre::Element, "Finder Methods" do
         end
       end
       elements = html.get_elements_by_class_name("my_class")
+      expect(elements.size).to eq(1)
+      expect(elements[0]).to be_instance_of(Arbre::HTML::Div)
+    end
+
+    it "accepts a symbol" do
+      html = arbre do
+        div class: "some_class"
+        div class: "my_class"
+      end
+      elements = html.get_elements_by_class_name(:my_class)
       expect(elements.size).to eq(1)
       expect(elements[0]).to be_instance_of(Arbre::HTML::Div)
     end
