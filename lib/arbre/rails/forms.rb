@@ -6,9 +6,9 @@ module Arbre
       class FormBuilderProxy < Arbre::Component
         attr_reader :form_builder
 
-        # Since label and select are Arbre Elements already, we must
-        # override it here instead of letting method_missing
-        # deal with it
+        # label, select, textarea and object are already methods of Arbre
+        # elements, so we must override them here instead of letting
+        # method_missing deal with them
         def label(...)
           proxy_call_to_form(:label, ...)
         end
