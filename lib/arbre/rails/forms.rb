@@ -46,14 +46,17 @@ module Arbre
         def build(resource, form_options = {}, &block)
           form_string = helpers.form_for(resource, form_options) do |f|
             @form_builder = f
+            super(&block)
           end
 
           @opening_tag, @closing_tag = split_string_on(form_string, "</form>")
-          super(&block)
         end
 
         def fields_for(*args, &block)
-          insert_tag FieldsForProxy, form_builder, *args, &block
+          proxy_call_to_form(:fields_for, *args) do |f|
+            insert_tag FieldsForProxy, f, &block
+            ""
+          end
         end
 
         def split_string_on(string, match)
@@ -72,11 +75,8 @@ module Arbre
       end
 
       class FieldsForProxy < FormBuilderProxy
-        def build(form_builder, *args, &block)
-          form_builder.fields_for(*args) do |f|
-            @form_builder = f
-          end
-
+        def build(form_builder, &block)
+          @form_builder = form_builder
           super(&block)
         end
 

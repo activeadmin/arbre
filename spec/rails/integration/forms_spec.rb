@@ -11,10 +11,13 @@ RSpec.describe "Forms" do
     Class.new do
       extend ActiveModel::Naming
 
-      attr_accessor :name
+      attr_accessor :id, :name, :tasks
+
+      def tasks_attributes=(attributes)
+      end
 
       def persisted?
-        false
+        !id.nil?
       end
 
       def to_key
@@ -109,6 +112,53 @@ RSpec.describe "Forms" do
       expect(html).to have_no_css("form div.fields_for_proxy")
     end
 
+  end
+
+  describe "building a form with fields for a collection" do
+    let(:assigns) do
+      tasks = ["Buy milk", "Call Ann"].map.with_index(1) do |name, id|
+        MockPerson.new.tap { |task| task.name = name; task.id = id }
+      end
+
+      { person: MockPerson.new.tap { |person| person.tasks = tasks } }
+    end
+
+    let(:form) do
+      arbre do
+        form_for person, url: "/" do |f|
+          ul do
+            f.fields_for :tasks do |tf|
+              li { tf.text_field :name }
+            end
+          end
+        end
+      end
+    end
+
+    it "renders the block for each record" do
+      expect(html).to have_css("form > ul > li", count: 2)
+      expect(html).to have_field("mock_person[tasks_attributes][0][name]", with: "Buy milk")
+      expect(html).to have_field("mock_person[tasks_attributes][1][name]", with: "Call Ann")
+    end
+
+    it "includes the hidden id of each record" do
+      expect(html).to have_field("mock_person[tasks_attributes][0][id]", type: :hidden, with: "1")
+      expect(html).to have_field("mock_person[tasks_attributes][1][id]", type: :hidden, with: "2")
+    end
+  end
+
+  describe "building a form with a file field" do
+    let(:form) do
+      arbre do
+        form_for MockPerson.new, url: "/" do |f|
+          f.file_field :name
+        end
+      end
+    end
+
+    it "sets the encoding of the form to multipart" do
+      expect(html).to have_css("form[enctype='multipart/form-data']")
+    end
   end
 
   describe "forms with other elements" do
