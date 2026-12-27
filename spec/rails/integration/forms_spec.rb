@@ -87,7 +87,7 @@ RSpec.describe "Forms" do
     let(:form) do
       arbre do
         form_for MockPerson.new, url: "/" do |f|
-          f.textarea :name, rows: 3 if f.form_builder.respond_to?(:textarea)
+          f.textarea :name, rows: 3
           textarea "Notes", name: "notes"
         end
       end
@@ -96,6 +96,10 @@ RSpec.describe "Forms" do
     # FormBuilder#textarea is new in Rails 8.0
     it "builds the field with the form builder", if: ActionView::Helpers::FormBuilder.method_defined?(:textarea) do
       expect(html).to have_css("textarea[name='mock_person[name]'][rows='3']")
+    end
+
+    it "builds the tag when the form builder has no textarea", unless: ActionView::Helpers::FormBuilder.method_defined?(:textarea) do
+      expect(html).to have_css("textarea[rows='3']:not([name])", text: "name")
     end
 
     it "returns the record passed to form_for" do

@@ -6,6 +6,7 @@
 * Forward blocks to `label` and `select` and keyword arguments to all form builder methods in `form_for`
 * Preserve CSS classes passed as symbols when reading or updating the class list
 * Fix `f.textarea` and `f.object` in `form_for` to render a bound textarea (Rails `>= 8.0`) and return the form object, respectively
+* In ActiveAdmin `form` blocks on Rails `>= 8.0`, `textarea` without `f.` now calls the form builder; use `insert_tag Arbre::HTML::Textarea` to build the plain tag
 
 ## 2.2.2 [☰](https://github.com/activeadmin/arbre/compare/v2.2.1...v2.2.2)
 
