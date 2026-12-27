@@ -52,9 +52,10 @@ module Arbre
           @opening_tag, @closing_tag = split_string_on(form_string, "</form>")
         end
 
-        def fields_for(*args, &block)
-          proxy_call_to_form(:fields_for, *args) do |f|
+        def fields_for(*, **, &block)
+          proxy_call_to_form(:fields_for, *, **) do |f|
             insert_tag FieldsForProxy, f, &block
+            # Rails only adds the hidden id when the block returns a string
             ""
           end
         end
@@ -78,6 +79,13 @@ module Arbre
         def build(form_builder, &block)
           @form_builder = form_builder
           super(&block)
+        end
+
+        def fields_for(*, **, &block)
+          proxy_call_to_form(:fields_for, *, **) do |f|
+            insert_tag FieldsForProxy, f, &block
+            ""
+          end
         end
 
         def to_s
