@@ -38,6 +38,10 @@ RSpec.describe Arbre::Element do
         def helper_method
           "helper method"
         end
+
+        def helper_with_arguments(*args, **options)
+          [args, options, yield]
+        end
       end
     end
 
@@ -45,6 +49,10 @@ RSpec.describe Arbre::Element do
 
     it "calls methods on the helper object" do
       expect(element.helper_method).to eq("helper method")
+    end
+
+    it "passes arguments, keyword arguments and a block to the helper object" do
+      expect(element.helper_with_arguments(1, two: 2) { 3 }).to eq([[1], { two: 2 }, 3])
     end
 
     it "raises a NoMethodError if not found" do
@@ -64,6 +72,34 @@ RSpec.describe Arbre::Element do
       expect(element.post).to eq(post)
     end
 
+    it "is accessible when the value is nil" do
+      element = described_class.new(Arbre::Context.new(post: nil))
+      expect(element.post).to be_nil
+    end
+
+  end
+
+  describe "calling a method of the current element" do
+    let(:context) { Arbre::Context.new(id: "assigned id") }
+    let(:current_element_class) do
+      Class.new(Arbre::HTML::Div) do
+        def method_with_arguments(*args, **options)
+          [args, options, yield]
+        end
+      end
+    end
+    let(:current_element) { current_element_class.new(context) }
+
+    it "passes arguments, keyword arguments and a block to the current element" do
+      result = context.within(current_element) { context.method_with_arguments(1, two: 2) { 3 } }
+      expect(result).to eq([[1], { two: 2 }, 3])
+    end
+
+    it "takes precedence over an assign of the same name" do
+      current_element.id = "element id"
+      expect(context.within(current_element) { context.id }).to eq("element id")
+      expect(context.id).to eq("assigned id")
+    end
   end
 
   it "flattens #to_a without recursing infinitely" do

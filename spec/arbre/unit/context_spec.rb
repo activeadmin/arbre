@@ -26,6 +26,11 @@ RSpec.describe Arbre::Context do
     expect(context.index('<')).to eq(0)
   end
 
+  it "passes keyword arguments and blocks to the html string" do
+    expect(context.each_line(chomp: true).to_a).to eq(["<h1>札幌市北区</h1>"])
+    expect(context.gsub("h1") { |tag| tag.upcase }).to eq("<H1>札幌市北区</H1>\n")
+  end
+
   it "uses a cached version of the HTML for method delegation" do
     expect(context).to receive(:to_s).once.and_return("<h1>札幌市北区</h1>")
     expect(context.index('<')).to eq(0)
