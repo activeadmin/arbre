@@ -10,6 +10,17 @@ RSpec.describe Arbre::Element::Proxy do
     expect(proxy.to_s).to eq("<span>Hello</span>\n")
   end
 
+  it "passes arguments and blocks to the element" do
+    proxy.set_attribute(:title, "Hello")
+    expect(element.get_attribute(:title)).to eq("Hello")
+    expect { |block| proxy.each(&block) }.to yield_with_args("<span title=\"Hello\"></span>\n")
+  end
+
+  it "is equal to the element" do
+    expect(proxy == element).to be(true)
+    expect(proxy.equal?(element)).to be(true)
+  end
+
   it "responds to methods of the element" do
     expect(proxy.respond_to?(:add_class)).to be(true)
   end
@@ -25,6 +36,6 @@ RSpec.describe Arbre::Element::Proxy do
   end
 
   it "raises a NoMethodError for to_ary" do
-    expect { proxy.to_ary }.to raise_error(NoMethodError)
+    expect { proxy.to_ary }.to raise_error(NoMethodError, /to_ary/)
   end
 end
