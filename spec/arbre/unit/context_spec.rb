@@ -32,6 +32,13 @@ RSpec.describe Arbre::Context do
     expect(context.index('<')).to eq(0)
   end
 
+  it "does not cache the HTML while it is empty" do
+    context = described_class.new
+    expect(context.index('<')).to be_nil
+    context.span "Added later"
+    expect(context.index('<')).to eq(0)
+  end
+
   it "symbolizes the keys of the assigns" do
     expect(described_class.new("name" => "Arbre").assigns).to eq(name: "Arbre")
   end
@@ -50,7 +57,7 @@ RSpec.describe Arbre::Context do
 
   it "does not respond to methods the html string does not have" do
     expect(context).not_to respond_to(:not_a_string_method)
-    expect { context.not_a_string_method }.to raise_error(NoMethodError)
+    expect { context.not_a_string_method }.to raise_error(NoMethodError, /not_a_string_method/)
   end
 
   context "when an error is raised in a nested block" do
@@ -70,7 +77,8 @@ RSpec.describe Arbre::Context do
     end
 
     it "properly resets the element buffer" do
-      expect(context.current_arbre_element).to be_a(described_class)
+      expect(context.current_arbre_element).to be(context)
+      expect(context.to_s).to eq("<p>Uh oh! DB call failed</p>\n")
     end
   end
 end
