@@ -9,9 +9,10 @@ RSpec.describe "Changelog" do
 
   it 'has definitions for all implicit links' do
     implicit_link_names = changelog.scan(/\[([^\]]+)\]\[\]/).flatten.uniq
-    implicit_link_names.each do |name|
-      expect(changelog).to include("[#{name}]: https")
-    end
+    expect(implicit_link_names).not_to be_empty
+
+    undefined_link_names = implicit_link_names.reject { |name| changelog.include?("[#{name}]: https") }
+    expect(undefined_link_names).to be_empty
   end
 
   describe 'entry' do
@@ -20,9 +21,8 @@ RSpec.describe "Changelog" do
     let(:lines) { changelog.each_line }
 
     it 'does not end with a punctuation' do
-      entries.each do |entry|
-        expect(entry).not_to match(/\.$/)
-      end
+      expect(entries).not_to be_empty
+      expect(entries.grep(/\.$/)).to be_empty
     end
   end
 end
