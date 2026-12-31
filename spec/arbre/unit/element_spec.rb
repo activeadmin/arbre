@@ -43,14 +43,14 @@ RSpec.describe Arbre::Element do
 
     let(:element) { described_class.new(Arbre::Context.new(nil, helper.new)) }
 
-    it "calls methods on the helper object and return TextNode objects" do
+    it "calls methods on the helper object" do
       expect(element.helper_method).to eq("helper method")
     end
 
     it "raises a NoMethodError if not found" do
       expect {
         element.a_method_that_doesnt_exist
-      }.to raise_error(NoMethodError)
+      }.to raise_error(NoMethodError, /a_method_that_doesnt_exist.* for an instance of Arbre::Element/)
     end
 
   end
@@ -66,12 +66,9 @@ RSpec.describe Arbre::Element do
 
   end
 
-  it "to_a.flatten should not infinitely recurse" do
-    expect {
-      Timeout.timeout(1) do
-        element.to_a.flatten
-      end
-    }.not_to raise_error
+  it "flattens #to_a without recursing infinitely" do
+    flattened = Timeout.timeout(1) { element.to_a.flatten }
+    expect(flattened).to eq([element])
   end
 
   describe "adding a child" do
@@ -83,7 +80,7 @@ RSpec.describe Arbre::Element do
     end
 
     it "adds the child to the parent" do
-      expect(element.children.first).to eq(child)
+      expect(element.children).to eq([child])
     end
 
     it "sets the parent of the child" do
@@ -110,6 +107,22 @@ RSpec.describe Arbre::Element do
       end
 
     end
+
+    context "when the child is a collection" do
+
+      let(:first) { described_class.new }
+      let(:second) { described_class.new }
+      let(:child) { first + second }
+
+      it "adds each element of the collection" do
+        expect(element.children).to eq([first, second])
+      end
+
+      it "sets the parent of each element" do
+        expect([first.parent, second.parent]).to eq([element, element])
+      end
+
+    end
   end
 
   describe "setting the content" do
@@ -129,10 +142,9 @@ RSpec.describe Arbre::Element do
         expect(element.children.first.to_s).to eq("Goodbye")
       end
 
-      it "htmls escape the string" do
-        string = "Goodbye <br />"
-        element.content = string
-        expect(element.content.to_s).to eq("Goodbye &lt;br /&gt;")
+      it "escapes html in the string" do
+        element.content = "Goodbye <br />"
+        expect(element.content).to eq("Goodbye &lt;br /&gt;")
       end
     end
 
@@ -144,7 +156,7 @@ RSpec.describe Arbre::Element do
       end
 
       it "sets the content tag" do
-        expect(element.children.first).to eq(content_element)
+        expect(element.children).to eq([content_element])
       end
 
       it "sets the tags parent" do
@@ -160,12 +172,12 @@ RSpec.describe Arbre::Element do
         element.content = [first, second]
       end
 
-      it "sets the content tag" do
-        expect(element.children.first).to eq(first)
+      it "sets the content tags" do
+        expect(element.children).to eq([first, second])
       end
 
-      it "sets the tags parent" do
-        expect(element.children.first.parent).to eq(element)
+      it "sets the parent of each tag" do
+        expect([first.parent, second.parent]).to eq([element, element])
       end
     end
 
@@ -182,18 +194,19 @@ RSpec.describe Arbre::Element do
 
     let(:collection) { element + "hello world" }
 
-    it "renders the children collection" do
-      expect(element.children).to receive(:to_s).and_return("content")
-      expect(element.to_s).to eq("content")
+    it "renders the children in order" do
+      element.add_child "Hello "
+      element.add_child "World"
+      expect(element.to_s).to eq("Hello World")
     end
 
-    it "renders collection when is set the default separator" do
+    it "renders a collection when the default separator is set" do
       without_warnings { $, = "_" }
 
       expect(collection.to_s).to eq("hello world")
     end
 
-    it "renders collection when is not set the default separator" do
+    it "renders a collection when the default separator is not set" do
       expect(collection.to_s).to eq("hello world")
     end
 
@@ -275,14 +288,16 @@ RSpec.describe Arbre::Element do
 
   describe "removing a child" do
     let(:child) { described_class.new }
+    let(:sibling) { described_class.new }
 
     before do
       element.add_child child
+      element.add_child sibling
       element.remove_child child
     end
 
-    it "removes the child" do
-      expect(element.children).to be_empty
+    it "removes only that child" do
+      expect(element.children).to eq([sibling])
     end
 
     it "unsets the parent of the child" do
@@ -302,9 +317,7 @@ RSpec.describe Arbre::Element do
       end
 
       it "returns the elements in the collection" do
-        expect(collection.size).to eq(2)
-        expect(collection.first).to eq(first)
-        expect(collection[1]).to eq(second)
+        expect(collection).to eq([first, second])
       end
     end
 
@@ -319,10 +332,7 @@ RSpec.describe Arbre::Element do
       end
 
       it "returns the elements in the collection flattened" do
-        expect(collection.size).to eq(3)
-        expect(collection[0]).to eq(first)
-        expect(collection[1]).to eq(second)
-        expect(collection[2]).to eq(third)
+        expect(collection).to eq([first, second, third])
       end
     end
 
@@ -337,10 +347,7 @@ RSpec.describe Arbre::Element do
       end
 
       it "returns the elements in the collection flattened" do
-        expect(collection.size).to eq(3)
-        expect(collection[0]).to eq(first)
-        expect(collection[1]).to eq(second)
-        expect(collection[2]).to eq(third)
+        expect(collection).to eq([first, second, third])
       end
     end
 
@@ -356,14 +363,16 @@ RSpec.describe Arbre::Element do
         expect(collection.size).to eq(2)
         expect(collection[0]).to eq(element)
         expect(collection[1]).to be_an_instance_of(Arbre::HTML::TextNode)
+        expect(collection[1].to_s).to eq("Hello World")
       end
     end
 
     context "when the left is a string and the right is a tag" do
-      let(:collection) { "hello World" + described_class.new}
+      let(:tag) { Arbre::HTML::Span.new }
 
-      it "returns a string" do
-        expect(collection.strip.chomp).to eq("hello World")
+      it "returns a string that ends with the rendered tag" do
+        tag.content = "World"
+        expect("Hello " + tag).to eq("Hello <span>World</span>\n")
       end
     end
   end
