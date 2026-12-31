@@ -198,12 +198,37 @@ RSpec.describe Arbre do
       }.to_s).to eq("<link rel=\"stylesheet\"/>\n")
     end
 
-    described_class::HTML::Tag::SELF_CLOSING_ELEMENTS.each do |tag|
+    # Tags are listed here, rather than read from the library, so that removing
+    # an element or changing how it closes fails.
+    %i[
+      area base br col embed hr img input keygen link menuitem meta param source track wbr
+    ].each do |tag|
       it "self-closes #{tag} tags" do
         expect(arbre {
           send(tag)
         }.to_s).to eq("<#{tag}/>\n")
       end
+    end
+
+    %i[
+      a abbr address article aside audio b bdi bdo blockquote body button canvas caption cite code
+      colgroup command data datalist dd del details dfn dialog div dl dt em fieldset figcaption
+      figure footer form h1 h2 h3 h4 h5 h6 head header hgroup html i iframe ins kbd label legend li
+      main map mark menu meter nav noscript object ol optgroup option output picture pre progress q
+      rp rt ruby s samp script search section select slot small span strong style sub summary sup svg
+      table tbody td template textarea tfoot th thead time title tr u ul var video
+    ].each do |tag|
+      it "does not self-close #{tag} tags" do
+        expect(arbre {
+          send(tag)
+        }.to_s).to eq("<#{tag}></#{tag}>\n")
+      end
+    end
+
+    it "builds p tags with para" do
+      expect(arbre {
+        para "Hello World"
+      }.to_s).to eq("<p>Hello World</p>\n")
     end
 
   end
