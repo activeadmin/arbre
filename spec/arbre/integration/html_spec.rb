@@ -24,6 +24,15 @@ RSpec.describe Arbre do
     HTML
   end
 
+  it "renders text next to a child element" do
+    expect(arbre {
+      para do
+        text_node "Hello"
+        strong "World"
+      end
+    }.to_s).to eq("<p>\nHello  <strong>World</strong>\n</p>\n")
+  end
+
   it "renders an unordered list" do
     expect(arbre {
       ul do
@@ -157,6 +166,32 @@ RSpec.describe Arbre do
     HTML
   end
 
+  it "ignores a string return value when there are children" do
+    expect(arbre {
+      li do
+        span "Child"
+        "Ignored"
+      end
+    }.to_s).to eq <<~HTML
+      <li>
+        <span>Child</span>
+      </li>
+    HTML
+  end
+
+  it "ignores an element return value that has another parent" do
+    expect(arbre {
+      item = nil
+      ul { item = li "Hello" }
+      div { item }
+    }.to_s).to eq <<~HTML
+      <ul>
+        <li>Hello</li>
+      </ul>
+      <div></div>
+    HTML
+  end
+
   it "turns string return values into text nodes" do
     node = nil
     arbre {
@@ -271,6 +306,12 @@ RSpec.describe Arbre do
           <span>&lt;br /&gt;</span>
         </span>
       HTML
+    end
+
+    it "does not escape html safe contents returned from a block" do
+      expect(arbre {
+        script { "if (1 < 2) {}".html_safe }
+      }.to_s).to eq("<script>if (1 < 2) {}</script>\n")
     end
 
     it "escapes the contents of attributes" do
