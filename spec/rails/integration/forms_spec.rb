@@ -82,6 +82,45 @@ RSpec.describe "Forms" do
 
   end
 
+  describe "calling form builder methods named like a tag" do
+
+    let(:form) do
+      arbre do
+        form_for MockPerson.new, url: "/" do |f|
+          f.textarea :name, rows: 3
+          textarea "Notes", name: "notes"
+        end
+      end
+    end
+
+    # FormBuilder#textarea is new in Rails 8.0
+    it "builds the field with the form builder", if: ActionView::Helpers::FormBuilder.method_defined?(:textarea) do
+      expect(html).to have_css("textarea[name='mock_person[name]'][rows='3']")
+    end
+
+    it "builds the tag when the form builder has no textarea", unless: ActionView::Helpers::FormBuilder.method_defined?(:textarea) do
+      expect(html).to have_css("textarea[rows='3']:not([name])", text: "name")
+    end
+
+    it "returns the record passed to form_for" do
+      person = MockPerson.new
+      returned = nil
+
+      arbre do
+        form_for person, url: "/" do |f|
+          returned = f.object
+        end
+      end
+
+      expect(returned).to equal(person)
+    end
+
+    it "keeps the tag when called without the form builder" do
+      expect(html).to have_css("textarea[name=notes]", text: "Notes")
+    end
+
+  end
+
   describe "building a form with fields for" do
 
     let(:form) do

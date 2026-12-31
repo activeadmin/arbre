@@ -6,15 +6,24 @@ module Arbre
       class FormBuilderProxy < Arbre::Component
         attr_reader :form_builder
 
-        # Since label and select are Arbre Elements already, we must
-        # override it here instead of letting method_missing
-        # deal with it
+        # label, select, textarea and object are already methods of Arbre
+        # elements, so we must override them here instead of letting
+        # method_missing deal with them
         def label(...)
           proxy_call_to_form(:label, ...)
         end
 
         def select(...)
           proxy_call_to_form(:select, ...)
+        end
+
+        # Rails 8.0 added textarea to the form builder, older versions keep the tag
+        def textarea(...)
+          form_builder.respond_to?(:textarea) ? proxy_call_to_form(:textarea, ...) : super(...)
+        end
+
+        def object
+          form_builder.object
         end
 
         def respond_to_missing?(method, include_all)
