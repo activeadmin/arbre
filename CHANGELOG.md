@@ -7,6 +7,7 @@
 * Preserve CSS classes passed as symbols when reading or updating the class list
 * Accept symbols in `find_by_tag` and `find_by_class`
 * Accept symbols in `ClassList#include?`, and symbols or space-separated class names in `ClassList#delete` and `remove_class`
+* Fix `ArgumentError` when calling a method with keyword arguments on an element from a collection, such as `(span + span).first`
 
 ## 2.2.2 [☰](https://github.com/activeadmin/arbre/compare/v2.2.1...v2.2.2)
 

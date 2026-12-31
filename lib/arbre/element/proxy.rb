@@ -17,11 +17,11 @@ module Arbre
         end
       end
 
-      def method_missing(method, *args, &block)
+      def method_missing(method, ...)
         if method.to_s == 'to_ary'
           super
         else
-          @element.__send__ method, *args, &block
+          @element.__send__(method, ...)
         end
       end
     end
