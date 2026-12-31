@@ -33,22 +33,27 @@ RSpec.describe Arbre::HTML::Tag do
     end
 
     it "adds a class name" do
-      expect(tag.class_list).to include("resource_class")
+      expect(tag.class_names).to eq("resource_class")
+    end
+
+    it "does not render a for attribute" do
+      expect(tag.to_s).to eq("<tag id=\"resource_class_5\" class=\"resource_class\"></tag>\n")
+    end
+
+    it "uses a given id instead of the generated one" do
+      tag.build for: resource, id: "my_id"
+      expect(tag.id).to eq("my_id")
     end
 
     describe "for an object that doesn't have a model_name" do
       let(:resource_class) { double(name: 'ResourceClass') } # rubocop:disable RSpec/VerifiedDoubles
-
-      before do
-        tag.build for: resource
-      end
 
       it "sets the id to the type and id" do
         expect(tag.id).to eq("resource_class_5")
       end
 
       it "adds a class name" do
-        expect(tag.class_list).to include("resource_class")
+        expect(tag.class_names).to eq("resource_class")
       end
     end
 
@@ -83,7 +88,7 @@ RSpec.describe Arbre::HTML::Tag do
       resource.define_singleton_method(:id) { 42 }
       tag.build for: resource
       expect(tag.id).to eq("admin_user_42")
-      expect(tag.class_list).to include("admin_user")
+      expect(tag.class_names).to eq("admin_user")
     end
 
     it "falls back to the object id of the object" do
@@ -125,11 +130,10 @@ RSpec.describe Arbre::HTML::Tag do
       expect(tag.class_names).to eq("hello_world")
     end
 
-    it "removes classes" do
-      tag.add_class "hello_world"
-      expect(tag.class_names).to eq("hello_world")
-      tag.remove_class "hello_world"
-      expect(tag.class_names).to eq("")
+    it "removes only the given class" do
+      tag.add_class "hello world"
+      tag.remove_class "hello"
+      expect(tag.class_names).to eq("world")
     end
 
     it "does not add a class if it already exists" do
@@ -140,14 +144,14 @@ RSpec.describe Arbre::HTML::Tag do
 
     it "separates classes with space" do
       tag.add_class "hello world"
-      expect(tag.class_list.size).to eq(2)
+      expect(tag.class_list.to_a).to eq(["hello", "world"])
+      expect(tag.class_names).to eq("hello world")
     end
 
     it "creates a class list from a string" do
-      tag = described_class.new
       tag.build(class: "first-class")
       tag.add_class "second-class"
-      expect(tag.class_list.size).to eq(2)
+      expect(tag.class_names).to eq("first-class second-class")
     end
 
     it "creates a class list from a symbol" do

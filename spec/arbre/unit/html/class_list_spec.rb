@@ -7,9 +7,13 @@ RSpec.describe Arbre::HTML::ClassList do
 
     it "builds a new list from a string of classes" do
       list = described_class.build_from_string("first second")
-      expect(list.size).to eq(2)
+      expect(list).to be_an_instance_of(described_class)
+      expect(list.to_a).to eq(%w{first second})
+    end
 
-      expect(list).to match_array(%w{first second})
+    it "ignores extra whitespace between classes" do
+      list = described_class.build_from_string("  first\n  second ")
+      expect(list.to_a).to eq(%w{first second})
     end
 
   end
