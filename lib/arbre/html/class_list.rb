@@ -18,6 +18,19 @@ module Arbre
       end
       alias :<< :add
 
+      def delete(class_names)
+        class_names.to_s.split(" ").each do |class_name|
+          super(class_name)
+        end
+        self
+      end
+
+      def include?(class_name)
+        super(class_name.to_s)
+      end
+      alias :member? :include?
+      alias :=== :include?
+
       def to_s
         to_a.join(" ")
       end

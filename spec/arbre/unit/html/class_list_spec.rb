@@ -27,4 +27,41 @@ RSpec.describe Arbre::HTML::ClassList do
     end
   end
 
+  describe "#delete" do
+    it "removes a class given as a symbol" do
+      list = described_class.build_from_string("first second")
+      list.delete :first
+      expect(list.to_s).to eq("second")
+    end
+
+    it "removes each class from a string of classes" do
+      list = described_class.build_from_string("first second third")
+      list.delete "first\n  third"
+      expect(list.to_s).to eq("second")
+    end
+
+    it "returns the class list" do
+      list = described_class.build_from_string("first second")
+      expect(list.delete(:first)).to be(list)
+    end
+  end
+
+  describe "#include?" do
+    it "accepts a string or a symbol" do
+      list = described_class.build_from_string("first second")
+      expect(list).to include("first")
+      expect(list).to include(:first)
+      expect(list).not_to include(:third)
+    end
+
+    it "has aliases that accept a string or a symbol" do
+      list = described_class.build_from_string("first second")
+      [:member?, :===].each do |method_name|
+        expect(list.public_send(method_name, "first")).to be(true)
+        expect(list.public_send(method_name, :first)).to be(true)
+        expect(list.public_send(method_name, :third)).to be(false)
+      end
+    end
+  end
+
 end
