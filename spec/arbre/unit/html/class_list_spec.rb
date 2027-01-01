@@ -36,8 +36,13 @@ RSpec.describe Arbre::HTML::ClassList do
 
     it "removes each class from a string of classes" do
       list = described_class.build_from_string("first second third")
-      list.delete "first third"
+      list.delete "first\n  third"
       expect(list.to_s).to eq("second")
+    end
+
+    it "returns the class list" do
+      list = described_class.build_from_string("first second")
+      expect(list.delete(:first)).to be(list)
     end
   end
 
