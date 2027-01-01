@@ -76,7 +76,7 @@ module Arbre
       end
 
       def remove_class(class_names)
-        class_list.subtract(class_names.to_s.split(" "))
+        class_list.delete(class_names)
       end
 
       # Returns a string of classes

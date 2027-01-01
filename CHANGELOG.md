@@ -6,7 +6,7 @@
 * Forward blocks to `label` and `select` and keyword arguments to all form builder methods in `form_for`
 * Preserve CSS classes passed as symbols when reading or updating the class list
 * Accept symbols in `find_by_tag` and `find_by_class`
-* Make `remove_class` accept symbols and several space-separated class names
+* Make `ClassList#delete` and `ClassList#include?` accept symbols and several space-separated class names
 
 ## 2.2.2 [☰](https://github.com/activeadmin/arbre/compare/v2.2.1...v2.2.2)
 
