@@ -53,6 +53,15 @@ RSpec.describe Arbre::HTML::ClassList do
       expect(list).to include(:first)
       expect(list).not_to include(:third)
     end
+
+    it "has aliases that accept a string or a symbol" do
+      list = described_class.build_from_string("first second")
+      [:member?, :===].each do |method_name|
+        expect(list.public_send(method_name, "first")).to be(true)
+        expect(list.public_send(method_name, :first)).to be(true)
+        expect(list.public_send(method_name, :third)).to be(false)
+      end
+    end
   end
 
 end
