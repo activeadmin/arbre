@@ -99,7 +99,7 @@ module Arbre
     def get_elements_by_tag_name(tag_name)
       elements = ElementCollection.new
       children.each do |child|
-        elements << child if child.tag_name == tag_name.to_s
+        elements << child if child.tag_name.to_s == tag_name.to_s
         elements.concat(child.get_elements_by_tag_name(tag_name))
       end
       elements

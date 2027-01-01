@@ -64,6 +64,17 @@ RSpec.describe Arbre::Element, "Finder Methods" do
       expect(elements.size).to eq(1)
       expect(elements[0]).to be_instance_of(Arbre::HTML::Li)
     end
+
+    it "finds elements with a symbol tag name" do
+      component = Class.new(Arbre::Component) do
+        def tag_name
+          :section
+        end
+      end
+      html = arbre { insert_tag component }
+      expect(html.get_elements_by_tag_name(:section).size).to eq(1)
+      expect(html.get_elements_by_tag_name("section").size).to eq(1)
+    end
   end
 
   #TODO: describe "finding an element by id"
