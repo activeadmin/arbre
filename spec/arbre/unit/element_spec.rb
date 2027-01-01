@@ -355,6 +355,12 @@ RSpec.describe Arbre::Element do
       it "returns the elements in the collection" do
         expect(collection).to eq([first, second])
       end
+
+      it "passes keyword arguments to the elements in the collection" do
+        first.define_singleton_method(:highlight) { |color:| "first #{color}" }
+        second.define_singleton_method(:highlight) { |color:| "second #{color}" }
+        expect(collection.map { |element| element.highlight(color: "yellow") }).to eq(["first yellow", "second yellow"])
+      end
     end
 
     context "when the left is a collection and the right is a tag" do

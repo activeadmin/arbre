@@ -29,6 +29,12 @@ RSpec.describe Arbre::Element::Proxy do
     expect(proxy.respond_to?(:not_an_element_method)).to be(false)
   end
 
+  it "passes keyword arguments to the element" do
+    element.define_singleton_method(:highlight) { |color:| add_class(color) }
+    proxy.highlight(color: "yellow")
+    expect(element.class_names).to eq("yellow")
+  end
+
   # Responding to to_ary would make Array#flatten recurse into the element
   it "does not respond to to_ary" do
     expect(proxy).not_to respond_to(:to_ary)
