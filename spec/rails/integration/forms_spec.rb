@@ -11,10 +11,13 @@ RSpec.describe "Forms" do
     Class.new do
       extend ActiveModel::Naming
 
-      attr_accessor :name
+      attr_accessor :id, :name, :tasks
+
+      def tasks_attributes=(attributes)
+      end
 
       def persisted?
-        false
+        !id.nil?
       end
 
       def to_key
@@ -121,6 +124,144 @@ RSpec.describe "Forms" do
       expect(form.to_s).to have_field("mock_person[friend][name]", with: "Ann", count: 1)
     end
 
+  end
+
+  describe "building a form with fields for a collection" do
+    let(:assigns) do
+      tasks = ["Buy milk", "Call Ann"].map.with_index(1) do |name, id|
+        MockPerson.new.tap { |task| task.name = name; task.id = id }
+      end
+
+      { person: MockPerson.new.tap { |person| person.tasks = tasks } }
+    end
+
+    let(:form) do
+      arbre do
+        form_for person, url: "/" do |f|
+          ul do
+            f.fields_for :tasks do |tf|
+              li { tf.text_field :name }
+            end
+          end
+        end
+      end
+    end
+
+    it "renders the block for each record" do
+      expect(html).to have_css("form > ul > li", count: 2)
+      expect(html).to have_field("mock_person[tasks_attributes][0][name]", with: "Buy milk")
+      expect(html).to have_field("mock_person[tasks_attributes][1][name]", with: "Call Ann")
+    end
+
+    it "includes the hidden id of each record" do
+      expect(html).to have_field("mock_person[tasks_attributes][0][id]", type: :hidden, with: "1")
+      expect(html).to have_field("mock_person[tasks_attributes][1][id]", type: :hidden, with: "2")
+    end
+  end
+
+  describe "building a form with nested fields for a collection" do
+    let(:assigns) do
+      subtasks = [1, 2].map { |id| MockPerson.new.tap { |subtask| subtask.id = id } }
+      task = MockPerson.new.tap { |record| record.id = 3; record.tasks = subtasks }
+
+      { person: MockPerson.new.tap { |person| person.tasks = [task] } }
+    end
+
+    let(:form) do
+      arbre do
+        form_for person, url: "/" do |f|
+          f.fields_for :tasks do |tf|
+            tf.fields_for :tasks do |sf|
+              li do
+                sf.label :name
+                sf.text_field :name
+              end
+            end
+          end
+        end
+      end
+    end
+
+    it "renders every field and the hidden id of each nested record" do
+      2.times do |index|
+        prefix = "mock_person[tasks_attributes][0][tasks_attributes][#{index}]"
+
+        expect(html).to have_field("#{prefix}[name]")
+        expect(html).to have_field("#{prefix}[id]", type: :hidden, with: (index + 1).to_s)
+      end
+      expect(html).to have_css("li > label", count: 2)
+    end
+  end
+
+  describe "building a form with a builder that takes keyword arguments in fields_for" do
+    let(:form) do
+      builder = Class.new(ActionView::Helpers::FormBuilder) do
+        def fields_for(name, prefix:, &)
+          super("#{prefix}_#{name}", &)
+        end
+      end
+
+      arbre do
+        form_for MockPerson.new, url: "/", builder: builder do |f|
+          f.fields_for :tasks, prefix: :open do |tf|
+            tf.fields_for :notes, prefix: :new do |nf|
+              nf.text_field :name
+            end
+          end
+        end
+      end
+    end
+
+    it "passes the keyword arguments on every level" do
+      expect(html).to have_field("mock_person[open_tasks][new_notes][name]")
+    end
+  end
+
+  describe "building a form with a file field" do
+    let(:form) do
+      arbre do
+        form_for MockPerson.new, url: "/" do |f|
+          f.file_field :name
+        end
+      end
+    end
+
+    it "sets the encoding of the form to multipart" do
+      expect(html).to have_css("form[enctype='multipart/form-data']")
+    end
+  end
+
+  describe "building a form with fields for a single record" do
+    let(:form) do
+      arbre do
+        form_for person, url: "/" do |f|
+          f.fields_for :tasks do |tf|
+            tf.text_field :name
+          end
+        end
+      end
+    end
+
+    context "when the record is persisted" do
+      let(:assigns) do
+        task = MockPerson.new.tap { |record| record.id = 1 }
+        { person: MockPerson.new.tap { |person| person.tasks = task } }
+      end
+
+      it "includes the hidden id of the record" do
+        expect(html).to have_field("mock_person[tasks_attributes][name]")
+        expect(html).to have_field("mock_person[tasks_attributes][id]", type: :hidden, with: "1")
+      end
+    end
+
+    context "when the record is nil" do
+      let(:assigns) { { person: MockPerson.new } }
+
+      it "renders no fields" do
+        expect(html).to have_css("form")
+        expect(html).to have_no_field("mock_person[tasks_attributes][name]")
+      end
+    end
   end
 
   describe "forms with other elements" do

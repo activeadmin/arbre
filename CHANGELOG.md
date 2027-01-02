@@ -5,6 +5,7 @@
 * Drop support for Ruby 3.2 and earlier versions
 * Forward blocks to `label` and `select` and keyword arguments to all form builder methods in `form_for`
 * Preserve CSS classes passed as symbols when reading or updating the class list
+* Render every record of a collection and the hidden ids in `fields_for`, and set the encoding of a `form_for` with a file field
 * Accept symbols in `find_by_tag` and `find_by_class`
 * Accept symbols in `ClassList#include?`, and symbols or space-separated class names in `ClassList#delete` and `remove_class`
 
