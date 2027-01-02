@@ -60,13 +60,21 @@ RSpec.describe "Rendering with Arbre", type: :request do
   it "renders the empty template" do
     get "/test/render_empty"
     expect(response).to be_successful
+    expect(body).to eq("")
   end
 
   it "renders a simple page" do
     get "/test/render_simple_page"
     expect(response).to be_successful
-    expect(body).to have_css("h1", text: "Hello World")
-    expect(body).to have_css("p", text: "Hello again!")
+    expect(body).to eq <<~HTML
+      <html>
+        <head></head>
+        <body>
+          <h1>Hello World</h1>
+          <p>Hello again!</p>
+        </body>
+      </html>
+    HTML
   end
 
   it "renders an arb partial" do
@@ -92,13 +100,17 @@ RSpec.describe "Rendering with Arbre", type: :request do
   it "renders with instance variables" do
     get "/test/render_with_instance_variable"
     expect(response).to be_successful
-    expect(body).to have_css("h1", text: "From Instance Var")
+    expect(body).to eq("<h1>From Instance Var</h1>\n")
   end
 
   it "renders an arbre partial with assignments" do
     get "/test/render_partial_with_instance_variable"
     expect(response).to be_successful
-    expect(body).to have_css("p", text: "Partial: From Instance Var")
+    expect(body).to eq <<~HTML
+      <h1>Before Partial</h1>
+      <p>Partial: From Instance Var</p>
+      <h2>After Partial</h2>
+    HTML
   end
 
   it "renders with a block" do

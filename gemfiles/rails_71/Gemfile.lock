@@ -254,7 +254,7 @@ GEM
       rspec-support (~> 3.13)
     rspec-support (3.13.8)
     securerandom (0.4.1)
-    simplecov (1.3.2)
+    simplecov (1.3.3)
     simplecov-cobertura (4.0.0)
       rexml
       simplecov (~> 1.0)

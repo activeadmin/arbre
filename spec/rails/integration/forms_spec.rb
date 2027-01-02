@@ -42,19 +42,19 @@ RSpec.describe "Forms" do
     end
 
     it "builds a form" do
-      expect(html).to have_css("form")
+      expect(html).to have_css("form.new_mock_person[action='/'][method='post']", count: 1)
     end
 
     it "includes the hidden authenticity token" do
-      expect(html).to have_field("authenticity_token", type: :hidden, with: "AUTH_TOKEN")
+      expect(html).to have_field("authenticity_token", type: :hidden, with: "AUTH_TOKEN", count: 1)
     end
 
     it "creates a label" do
-      expect(html).to have_css("form label[for=mock_person_name]")
+      expect(html).to have_css("form > label[for=mock_person_name]", exact_text: "Name", count: 1)
     end
 
     it "creates a text field" do
-      expect(html).to have_css("form input[type=text]")
+      expect(html).to have_css("form > input#mock_person_name[type=text][name='mock_person[name]']", count: 1)
     end
 
   end
@@ -72,15 +72,15 @@ RSpec.describe "Forms" do
     end
 
     it "passes the block to label" do
-      expect(html).to have_css("label[for=mock_person_name]", text: "Your name")
+      expect(html).to have_css("form > label[for=mock_person_name]", exact_text: "Your name", count: 1)
     end
 
     it "passes the block to select" do
-      expect(html).to have_css("select > option", text: "Ann")
+      expect(html).to have_select("mock_person[name]", options: ["Ann"], count: 1)
     end
 
     it "passes the keyword arguments" do
-      expect(html).to have_field("mock_person[address][name]")
+      expect(html).to have_field("mock_person[address][name]", type: "text", count: 1)
     end
 
   end
@@ -101,15 +101,27 @@ RSpec.describe "Forms" do
     end
 
     it "renders nested label" do
-      expect(html).to have_css("form label[for=mock_person_permission_admin]", text: "Admin")
+      expect(html).to have_css("form > label[for=mock_person_permission_admin]", exact_text: "Admin", count: 1)
     end
 
     it "renders nested input" do
-      expect(html).to have_css("form input[type=checkbox][name='mock_person[permission][admin]']")
+      expect(html).to have_css("form > input[type=checkbox][name='mock_person[permission][admin]']", count: 1)
     end
 
     it "does not render a div for the proxy" do
-      expect(html).to have_no_css("form div.fields_for_proxy")
+      expect(html).to have_no_css("div")
+    end
+
+    it "passes a given object to the nested fields" do
+      friend = MockPerson.new
+      friend.name = "Ann"
+      form = arbre do
+        form_for MockPerson.new, url: "/" do |f|
+          f.fields_for(:friend, friend) { |ff| ff.text_field :name }
+        end
+      end
+
+      expect(form.to_s).to have_field("mock_person[friend][name]", with: "Ann", count: 1)
     end
 
   end
@@ -281,11 +293,13 @@ RSpec.describe "Forms" do
     end
 
     it "nests elements" do
-      expect(html).to have_css("form > p > label")
+      expect(html).to have_css("form > div > label + input[type=text]", count: 1)
+      expect(html).to have_css("form > p > label + input[type=text]", count: 1)
     end
 
     it "nests elements within fields for" do
-      expect(html).to have_css("form > div.permissions > div.permissions_label label")
+      expect(html).to have_css("form > div.permissions > div.permissions_label > label", exact_text: "Admin", count: 1)
+      expect(html).to have_css("form > div.permissions > input[type=checkbox]", count: 1)
     end
   end
 
@@ -299,7 +313,7 @@ RSpec.describe "Forms" do
     end
 
     it "proxies select to the form builder" do
-      expect(html).to have_select("mock_person[name]", options: ["Alice", "Bob"])
+      expect(html).to have_select("mock_person[name]", options: ["Alice", "Bob"], count: 1)
     end
   end
 
@@ -320,6 +334,10 @@ RSpec.describe "Forms" do
 
     it "does not respond to methods unknown to the form builder" do
       expect(proxy).not_to respond_to(:not_a_form_builder_method)
+    end
+
+    it "calls methods unknown to the form builder on the view helpers" do
+      expect(proxy.link_to("Home", "/")).to eq('<a href="/">Home</a>')
     end
 
     it "raises a NoMethodError for methods unknown to the form builder" do

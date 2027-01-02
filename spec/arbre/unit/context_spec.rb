@@ -26,9 +26,21 @@ RSpec.describe Arbre::Context do
     expect(context.index('<')).to eq(0)
   end
 
+  it "passes keyword arguments and blocks to the html string" do
+    expect(context.each_line(chomp: true).to_a).to eq(["<h1>札幌市北区</h1>"])
+    expect(context.gsub("h1") { |tag| tag.upcase }).to eq("<H1>札幌市北区</H1>\n")
+  end
+
   it "uses a cached version of the HTML for method delegation" do
     expect(context).to receive(:to_s).once.and_return("<h1>札幌市北区</h1>")
     expect(context.index('<')).to eq(0)
+    expect(context.index('<')).to eq(0)
+  end
+
+  it "does not cache the HTML while it is empty" do
+    context = described_class.new
+    expect(context.index('<')).to be_nil
+    context.span "Added later"
     expect(context.index('<')).to eq(0)
   end
 
@@ -50,7 +62,7 @@ RSpec.describe Arbre::Context do
 
   it "does not respond to methods the html string does not have" do
     expect(context).not_to respond_to(:not_a_string_method)
-    expect { context.not_a_string_method }.to raise_error(NoMethodError)
+    expect { context.not_a_string_method }.to raise_error(NoMethodError, /not_a_string_method/)
   end
 
   context "when an error is raised in a nested block" do
@@ -70,7 +82,8 @@ RSpec.describe Arbre::Context do
     end
 
     it "properly resets the element buffer" do
-      expect(context.current_arbre_element).to be_a(described_class)
+      expect(context.current_arbre_element).to be(context)
+      expect(context.to_s).to eq("<p>Uh oh! DB call failed</p>\n")
     end
   end
 end

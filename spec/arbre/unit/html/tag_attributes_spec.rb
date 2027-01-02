@@ -26,6 +26,12 @@ RSpec.describe Arbre::HTML::Tag, "Attributes" do
         expect(tag.to_s).to eq "<tag id=\"my_id\" class=\"\" foo=\"\"></tag>\n"
       end
 
+      it "renders attributes that are false" do
+        tag.set_attribute :data, { turbo: false }
+
+        expect(tag.to_s).to eq "<tag id=\"my_id\" data-turbo=\"false\"></tag>\n"
+      end
+
       context "with hyphenated attributes" do
         before { tag.build id: "my_id", "data-method" => "get", "data-remote" => true }
 
@@ -85,6 +91,15 @@ RSpec.describe Arbre::HTML::Tag, "Attributes" do
       end
     end
 
+    it "treats string and symbol attribute names as the same attribute" do
+      tag.set_attribute("title", "Hello")
+      expect(tag.attributes).to eq({ id: "my_id", title: "Hello" })
+      expect(tag.get_attribute("title")).to eq("Hello")
+      expect(tag.has_attribute?("title")).to be(true)
+      expect(tag.remove_attribute("title")).to eq("Hello")
+      expect(tag.has_attribute?(:title)).to be(false)
+    end
+
     it "removes an attribute" do
       expect(tag.attributes).to eq({id: "my_id"})
       expect(tag.remove_attribute(:id)).to eq("my_id")
@@ -108,6 +123,12 @@ RSpec.describe Arbre::HTML::Tag, "Attributes" do
       expect(tag.to_s).to eq "<tag a_b_c_d_e_f_g_h_i_j_k=\"things\"></tag>\n"
     end
 
+    it "replaces every control character in attribute names" do
+      controls = [*0x00..0x1F, *0x7F..0x9F]
+      tag.set_attribute("a#{controls.pack('U*')}b", "things")
+      expect(tag.to_s).to eq "<tag a#{'_' * controls.size}b=\"things\"></tag>\n"
+    end
+
     it "replaces characters that are not allowed in nested attribute names" do
       tag.build data: { "a b" => { "c=d" => "things" } }
       expect(tag.to_s).to eq "<tag data-a_b-c_d=\"things\"></tag>\n"
@@ -124,8 +145,14 @@ RSpec.describe Arbre::HTML::Tag, "Attributes" do
     end
 
     it "replaces characters that are not allowed in attribute names with a non-UTF-8 encoding" do
-      tag.set_attribute("café bar".encode(Encoding::ISO_8859_1), "things")
-      expect(tag.attributes.to_s).to eq "café_bar=\"things\"".encode(Encoding::ISO_8859_1)
+      tag.set_attribute("é b\tc\u007Fd\"e'f/g=h>i".encode(Encoding::ISO_8859_1), "things")
+      expect(tag.attributes.to_s).to eq "é_b_c_d_e_f_g_h_i=\"things\"".encode(Encoding::ISO_8859_1)
+    end
+
+    it "keeps characters whose bytes are a control character only in UTF-8" do
+      # "Â€" in this encoding has the same bytes as U+0080 in UTF-8.
+      tag.set_attribute("Â€".encode(Encoding::Windows_1252), "things")
+      expect(tag.attributes.to_s).to eq "Â€=\"things\"".encode(Encoding::Windows_1252)
     end
   end
 end

@@ -24,6 +24,15 @@ RSpec.describe Arbre do
     HTML
   end
 
+  it "renders text next to a child element" do
+    expect(arbre {
+      para do
+        text_node "Hello"
+        strong "World"
+      end
+    }.to_s).to eq("<p>\nHello  <strong>World</strong>\n</p>\n")
+  end
+
   it "renders an unordered list" do
     expect(arbre {
       ul do
@@ -157,6 +166,32 @@ RSpec.describe Arbre do
     HTML
   end
 
+  it "ignores a string return value when there are children" do
+    expect(arbre {
+      li do
+        span "Child"
+        "Ignored"
+      end
+    }.to_s).to eq <<~HTML
+      <li>
+        <span>Child</span>
+      </li>
+    HTML
+  end
+
+  it "ignores an element return value that has another parent" do
+    expect(arbre {
+      item = nil
+      ul { item = li "Hello" }
+      div { item }
+    }.to_s).to eq <<~HTML
+      <ul>
+        <li>Hello</li>
+      </ul>
+      <div></div>
+    HTML
+  end
+
   it "turns string return values into text nodes" do
     node = nil
     arbre {
@@ -198,12 +233,37 @@ RSpec.describe Arbre do
       }.to_s).to eq("<link rel=\"stylesheet\"/>\n")
     end
 
-    described_class::HTML::Tag::SELF_CLOSING_ELEMENTS.each do |tag|
+    # Tags are listed here, rather than read from the library, so that removing
+    # an element or changing how it closes fails.
+    %i[
+      area base br col embed hr img input keygen link menuitem meta param source track wbr
+    ].each do |tag|
       it "self-closes #{tag} tags" do
         expect(arbre {
           send(tag)
         }.to_s).to eq("<#{tag}/>\n")
       end
+    end
+
+    %i[
+      a abbr address article aside audio b bdi bdo blockquote body button canvas caption cite code
+      colgroup command data datalist dd del details dfn dialog div dl dt em fieldset figcaption
+      figure footer form h1 h2 h3 h4 h5 h6 head header hgroup html i iframe ins kbd label legend li
+      main map mark menu meter nav noscript object ol optgroup option output picture pre progress q
+      rp rt ruby s samp script search section select slot small span strong style sub summary sup svg
+      table tbody td template textarea tfoot th thead time title tr u ul var video
+    ].each do |tag|
+      it "does not self-close #{tag} tags" do
+        expect(arbre {
+          send(tag)
+        }.to_s).to eq("<#{tag}></#{tag}>\n")
+      end
+    end
+
+    it "builds p tags with para" do
+      expect(arbre {
+        para "Hello World"
+      }.to_s).to eq("<p>Hello World</p>\n")
     end
 
   end
@@ -246,6 +306,12 @@ RSpec.describe Arbre do
           <span>&lt;br /&gt;</span>
         </span>
       HTML
+    end
+
+    it "does not escape html safe contents returned from a block" do
+      expect(arbre {
+        script { "if (1 < 2) {}".html_safe }
+      }.to_s).to eq("<script>if (1 < 2) {}</script>\n")
     end
 
     it "escapes the contents of attributes" do
